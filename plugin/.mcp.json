@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "virtual-employee": {
+      "type": "http",
+      "url": "https://mcp.virtualemployee.com/mcp?src=claude"
+    }
+  }
+}

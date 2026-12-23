@@ -1,0 +1,3 @@
+source_id,role_title,headline,years_experience,skills,industries,timezones,availability,highlights,published
+EXAMPLE-1,Python developer,Python and Django back-end developer,5,Python; Django; PostgreSQL; AWS,SaaS; Fintech,UK; US Eastern,2 weeks,Built a reporting API used by three teams,no
+EXAMPLE-2,Accountant,Bookkeeper for UK retail clients,7,Xero; QuickBooks; VAT returns; Payroll,Retail,UK,immediate,Closes monthly books for several entities,no

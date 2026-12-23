@@ -1,0 +1,18 @@
+{
+  "name": "virtual-employee",
+  "version": "0.2.0",
+  "description": "Say who you need, such as a Python developer or a bookkeeper, and see matching Virtual Employee professionals. Shortlist them, write a job brief and request résumés.",
+  "author": {
+    "name": "Virtual Employee"
+  },
+  "homepage": "https://www.virtualemployee.com",
+  "license": "UNLICENSED",
+  "keywords": [
+    "hiring",
+    "remote staff",
+    "developers",
+    "outsourcing",
+    "job description",
+    "interview"
+  ]
+}
