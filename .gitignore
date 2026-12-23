@@ -1,11 +1,22 @@
-# Dependencies and build output
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Node (ui build tooling)
 node_modules/
 dist/
 *.tsbuildinfo
 
-# Runtime data: profile database, enquiries, audit log, test folders
-data/
-data-*/
+# Runtime data: SQLite database (profiles, enquiries, audit log), secret key, backups.
+# Anchored, so backend/talent/data/ (catalogue, samples, tool definitions) is still committed.
+/backend/data/
+/backend/data-*/
+*.sqlite3
+*.sqlite3-*
+
+# Django collectstatic output
+backend/staticfiles/
 
 # Secrets: never commit
 .env

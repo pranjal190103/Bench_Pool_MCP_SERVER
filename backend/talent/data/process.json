@@ -1,0 +1,54 @@
+{
+  "steps": [
+    {
+      "step": 1,
+      "name": "Share the requirement",
+      "detail": "The client sends a role brief. A VE account manager confirms the details."
+    },
+    {
+      "step": 2,
+      "name": "Receive screened résumés",
+      "detail": "VE shortlists candidates who match the brief and shares their résumés."
+    },
+    {
+      "step": 3,
+      "name": "Interview",
+      "detail": "The client interviews the candidates they like, by video call, and can set a test task."
+    },
+    {
+      "step": 4,
+      "name": "Hire and onboard",
+      "detail": "The client picks a candidate. VE handles employment, payroll, equipment and office; the client directs the daily work."
+    },
+    {
+      "step": 5,
+      "name": "Ongoing support",
+      "detail": "An account manager stays in touch for reviews, replacements and team growth."
+    }
+  ],
+  "engagement_models": [
+    {
+      "id": "full_time",
+      "name": "Full-time dedicated",
+      "detail": "One professional works only for the client during agreed hours."
+    },
+    {
+      "id": "part_time",
+      "name": "Part-time dedicated",
+      "detail": "A dedicated professional for half the full-time hours."
+    },
+    {
+      "id": "project",
+      "name": "Project or task based",
+      "detail": "For defined pieces of work. Confirm availability with VE for the role in question."
+    }
+  ],
+  "employment": "VE is the legal employer of the professional. The client manages the work day to day.",
+  "confidentiality": [
+    "An NDA can be signed before the client shares confidential details.",
+    "Intellectual property created for the client belongs to the client, under the services agreement.",
+    "Access to client systems is set up and removed at the client's direction."
+  ],
+  "working_hours": "Professionals can work hours that overlap with the client's time zone. Confirm the exact overlap in the brief.",
+  "not_offered_here": "This tool does not quote prices. A VE account manager gives commercial details after an enquiry."
+}

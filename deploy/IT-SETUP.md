@@ -5,41 +5,41 @@
 
 ## What this is
 
-A small Node.js web service that Claude.ai uses as a "custom connector". When a buyer asks Claude for, say, "a Python developer for UK hours", Claude calls this service. The service:
+A small **Django** web service that Claude.ai uses as a "custom connector". When a buyer asks Claude for, say, "a Python developer for UK hours", Claude calls this service. The service:
 
-- reads VE's Bench Pool API every 30 minutes and keeps a copy in a local SQLite file;
+- reads VE's Bench Pool API every 30 minutes and keeps a copy in a local SQLite database;
 - returns matching bench staff (name, work email, employee ID, photo, skills) as a card inside Claude;
-- emails buyer enquiries to the sales inbox over SMTP.
+- emails buyer enquiries to the sales inbox over SMTP, and keeps them in the database (readable in Django admin).
 
-It is one process and needs no separate database server. All data it writes goes into one folder.
+It runs under gunicorn. It needs no separate database server: everything is in one SQLite file in one folder.
 
 ## What we need from IT
 
-1. A Linux server (the TIG VM is fine) with Node.js 22.13 or newer.
+1. A Linux server (the TIG VM is fine) with Python 3.10 or newer.
 2. A public **HTTPS** hostname for it, for example `talent-mcp.virtualemployee.com`, with a valid certificate.
 3. nginx in front of it, and the service running under systemd so it restarts by itself.
 4. A Microsoft 365 mailbox for sending enquiries, with **Authenticated SMTP** turned on (or a relay connector; see the `.env` section).
-5. Send the final connector link (step 8) back to the project owner **over a secure channel**. The link contains a secret key.
+5. Send the final connector link (step 9) back to the project owner **over a secure channel**. The link contains a secret key.
 
 ## Requirements
 
 | Item | Value |
 |---|---|
 | OS | Ubuntu 22.04 / 24.04 or similar (any Linux with systemd) |
-| Size | 1 vCPU, 512 MB RAM, 1 GB disk is plenty |
-| Runtime | Node.js ≥ 22.13 (uses the built-in `node:sqlite`) |
+| Size | 1 vCPU, 1 GB RAM, 1 GB disk is plenty |
+| Runtime | Python ≥ 3.10 with `venv`; Django 5.2, WhiteNoise and gunicorn are installed from `requirements.txt` |
 | Inbound | TCP 443 from the internet. Claude.ai connects from Anthropic's cloud, not from the office, so don't limit 443 to office IPs. |
-| Outbound | TCP 443 to `d4u8k6edt3njs.cloudfront.net` (Bench Pool API); TCP 587 to `smtp.office365.com` (email); the npm registry during install |
+| Outbound | TCP 443 to `d4u8k6edt3njs.cloudfront.net` (Bench Pool API); TCP 587 to `smtp.office365.com` (email); PyPI during install |
 | Local port | 3100 on 127.0.0.1 only; never open it in the firewall |
 
 ## Setup
 
-### 1. Install Node.js (skip if `node -v` shows v22.13 or newer)
+### 1. Install Python tools (skip if `python3 -m venv --help` works)
 
 ```bash
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-sudo apt-get install -y nodejs
-node -v
+sudo apt-get update
+sudo apt-get install -y python3 python3-venv
+python3 --version        # 3.10 or newer
 ```
 
 ### 2. Create a service user and unpack
@@ -58,20 +58,18 @@ Layout after this step:
 ├── IT-SETUP.md     ← this guide
 ├── env.example     ← settings template
 ├── .env            ← settings (step 4)
-├── data/           ← written by the service: talent.db, enquiries.jsonl, audit.jsonl
-└── server/         ← the application
+├── venv/           ← Python virtual environment (step 3)
+├── data/           ← written by the service: talent.sqlite3, .django-secret-key
+└── backend/        ← the Django project (manage.py, config/, talent/)
 ```
 
-### 3. Install dependencies, build, test
+### 3. Install the Python packages
 
 ```bash
-cd /opt/ve-mcp/server
-sudo -u vemcp npm ci
-sudo -u vemcp npm run build
-sudo -u vemcp npm test
+sudo -u vemcp python3 -m venv /opt/ve-mcp/venv
+sudo -u vemcp /opt/ve-mcp/venv/bin/pip install --upgrade pip
+sudo -u vemcp /opt/ve-mcp/venv/bin/pip install -r /opt/ve-mcp/backend/requirements.txt
 ```
-
-`npm test` should finish with every test passing (`# fail 0`).
 
 ### 4. Create the settings file
 
@@ -80,19 +78,19 @@ sudo cp /opt/ve-mcp/env.example /opt/ve-mcp/.env
 sudo chown vemcp:vemcp /opt/ve-mcp/.env
 sudo chmod 600 /opt/ve-mcp/.env
 openssl rand -hex 24          # use the output as ACCESS_KEY
+openssl rand -base64 48       # use the output as DJANGO_SECRET_KEY
 sudo nano /opt/ve-mcp/.env
 ```
 
-The service reads `/opt/ve-mcp/.env` (the folder above `server/`). Here is the format, with what each setting does:
+The service reads `/opt/ve-mcp/.env` (the folder above `backend/`). Here is the format, with what each setting does:
 
 ```ini
 # ---------- Required ----------
 BP_API_KEY=                     # Bench Pool API key; the project owner shares it securely
 ACCESS_KEY=                     # output of: openssl rand -hex 24
+DJANGO_SECRET_KEY=              # output of: openssl rand -base64 48
 ALLOWED_HOSTS=talent-mcp.example.com   # the public hostname, same as nginx server_name
-HOST=127.0.0.1                  # listen locally; nginx is the only way in
-PORT=3100
-TRUST_PROXY=true                # real client IP from nginx, used for rate limits
+TRUST_PROXY=true                # real client IP and HTTPS from nginx
 DATA_DIR=/opt/ve-mcp/data       # the only folder the service writes to
 SERVE_SAMPLES=false             # never show made-up sample profiles
 
@@ -112,43 +110,56 @@ SMTP_FROM=                      # optional; defaults to SMTP_USER
 # RATE_ENQ_IP_HOUR=5
 # RATE_ENQ_EMAIL_DAY=3
 # AUDIT_LOG=true
+# ADMIN_URL=admin/              # empty turns the admin pages off
 ```
 
 Rules: one `KEY=value` per line, no spaces around `=`, no quotes needed. Comments start with `#`.
 
 **Email:** sending is on only when `ENQUIRY_EMAIL_TO`, `SMTP_HOST`, `SMTP_USER` and `SMTP_PASS` are all set. If the tenant blocks SMTP sign-in (error `5.7.139`), either enable Authenticated SMTP for that one mailbox (Microsoft 365 admin centre → Users → the mailbox → Mail → Manage email apps → Authenticated SMTP), or use a relay connector for this server's IP and set `SMTP_AUTH=none` (see `env.example`).
 
-Check the settings before going further. This runs the server in the foreground once:
+### 5. Prepare the database and check everything
+
+Run these from the project folder. Each line is one command:
 
 ```bash
-cd /opt/ve-mcp/server
-sudo -u vemcp node --disable-warning=ExperimentalWarning dist/index.js
+cd /opt/ve-mcp/backend
+M="sudo -u vemcp /opt/ve-mcp/venv/bin/python manage.py"
+
+$M check --deploy --fail-level ERROR   # settings sanity check
+$M migrate                             # creates data/talent.sqlite3 (profiles, enquiries, audit, rate limits)
+$M collectstatic --noinput             # styles for the admin pages
+$M test talent                         # should end with "OK" (59 tests; no network or secrets needed)
+$M sync_bench check                    # reads the Bench Pool and reports, changes nothing
+$M sync_bench                          # loads it: "Buyers see 2xx profiles from the Bench Pool."
+$M test_email                          # sends one test message to ENQUIRY_EMAIL_TO
 ```
 
-Expect `VE MCP server on http://127.0.0.1:3100/mcp …` and, a few seconds later, `Bench Pool: 806 records, 2xx shown …`. Press Ctrl+C.
+`check --deploy` lists two warnings, `security.W004` (HSTS) and `security.W008` (HTTPS redirect). They're expected: nginx and certbot handle HTTPS in front of Django (step 7).
 
-Test email (sends one test message to `ENQUIRY_EMAIL_TO`):
+Optional: create a sign-in for the admin pages, where sales can read enquiries:
 
 ```bash
-sudo -u vemcp npm run test-email
+$M createsuperuser
 ```
 
-### 5. Run it under systemd
+### 6. Run it under systemd
 
-Check the Node path with `which node` and use it in `ExecStart`. Create `/etc/systemd/system/ve-mcp.service`:
+Create `/etc/systemd/system/ve-mcp.service`:
 
 ```ini
 [Unit]
-Description=VE Talent connector (MCP server for Claude.ai)
+Description=VE Talent connector (Django MCP server for Claude.ai)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 User=vemcp
 Group=vemcp
-WorkingDirectory=/opt/ve-mcp/server
-ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning dist/index.js
-Environment=NODE_ENV=production
+WorkingDirectory=/opt/ve-mcp/backend
+ExecStart=/opt/ve-mcp/venv/bin/gunicorn config.wsgi:application \
+    --bind 127.0.0.1:3100 --workers 3 --threads 4 --timeout 60 \
+    --access-logfile - --access-logformat '%(h)s "%(m)s %(U)s" %(s)s %(b)s %(L)ss'
+Environment=PYTHONDONTWRITEBYTECODE=1
 Restart=always
 RestartSec=5
 
@@ -163,6 +174,8 @@ ReadWritePaths=/opt/ve-mcp/data
 WantedBy=multi-user.target
 ```
 
+The access-log format records the path (`%(U)s`) but never the query string, so the access key stays out of the logs.
+
 ```bash
 sudo systemctl daemon-reload
 sudo systemctl enable --now ve-mcp
@@ -170,9 +183,11 @@ systemctl status ve-mcp --no-pager
 curl -s http://127.0.0.1:3100/health
 ```
 
-`/health` should answer `{"status":"ok","version":"0.2.0",…}`, ending in `"email":true` once SMTP is filled in.
+`/health` should answer `{"status": "ok", "version": "0.3.0", "email": true, "data_source": "live", "profiles": 2xx, …}`. `email` is `false` until SMTP is filled in.
 
-### 6. nginx and HTTPS
+The Bench Pool refreshes by itself: on a request, if the copy is older than `BENCH_REFRESH_MINUTES`, one worker reloads it in the background.
+
+### 7. nginx and HTTPS
 
 The connector link carries the secret key in its query string (`?key=…`), so nginx must **not** write query strings to its access log. Create `/etc/nginx/conf.d/ve-mcp-log.conf`:
 
@@ -190,13 +205,22 @@ server {
     access_log /var/log/nginx/ve-mcp.access.log ve_mcp_nokey;
     client_max_body_size 1m;
 
+    # Admin pages: allow the office only (replace with VE's public IPs), or remove this block to leave them open.
+    location /admin/ {
+        allow 203.0.113.10;
+        deny all;
+        proxy_pass http://127.0.0.1:3100;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
     location / {
         proxy_pass http://127.0.0.1:3100;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_buffering off;          # responses may stream
         proxy_read_timeout 120s;
     }
 }
@@ -219,15 +243,14 @@ location /ve-mcp/ {
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
-    proxy_buffering off;
     proxy_read_timeout 120s;
     access_log /var/log/nginx/ve-mcp.access.log ve_mcp_nokey;
 }
 ```
 
-The link then becomes `https://<site>/ve-mcp/mcp?src=claude&key=…`.
+The link then becomes `https://<site>/ve-mcp/mcp?src=claude&key=…`. (The admin pages expect to live at the site root, so with a path prefix set `ADMIN_URL=` to turn them off.)
 
-### 7. Check it from outside
+### 8. Check it from outside
 
 Replace the hostname and key:
 
@@ -243,9 +266,9 @@ curl -s -o /dev/null -w "with key: %{http_code}\n" -X POST "$H/mcp?src=claude&ke
                                                                          # expect 200
 ```
 
-A `403` *with* the key means `ALLOWED_HOSTS` doesn't match the hostname, or the key is wrong.
+A `400` means `ALLOWED_HOSTS` doesn't match the hostname. A `403` *with* the key means the key is wrong.
 
-### 8. Hand over
+### 9. Hand over
 
 Send the project owner this link **over a secure channel** (not plain email or chat):
 
@@ -257,32 +280,40 @@ It is added in Claude.ai under Settings → Connectors → Add custom connector,
 
 ## Running it
 
+`M` below is `sudo -u vemcp /opt/ve-mcp/venv/bin/python /opt/ve-mcp/backend/manage.py`.
+
 | Task | Command |
 |---|---|
 | Status | `systemctl status ve-mcp` |
 | Logs | `journalctl -u ve-mcp -f` |
 | After editing `.env` | `sudo systemctl restart ve-mcp` |
-| Test email | `cd /opt/ve-mcp/server && sudo -u vemcp npm run test-email` |
+| Refresh the bench now | `$M sync_bench` |
+| Test email | `$M test_email` |
+| Read enquiries | `https://<host>/admin/` → Enquiries (sign in with the superuser) |
 | Change the access key | Edit `ACCESS_KEY`, restart, send the new link. The old link stops working at once. |
 
 **Updating to a new package:**
 
 ```bash
 sudo systemctl stop ve-mcp
-sudo cp -a /opt/ve-mcp/data /opt/ve-mcp/data.bak-$(date +%F)
-sudo rm -rf /opt/ve-mcp/server
+sudo -u vemcp /opt/ve-mcp/venv/bin/python -c "import sqlite3; s=sqlite3.connect('/opt/ve-mcp/data/talent.sqlite3'); s.backup(sqlite3.connect('/opt/ve-mcp/data/backup-before-update.sqlite3'))"
+sudo rm -rf /opt/ve-mcp/backend
 sudo tar -xzf ve-mcp.tar.gz -C /opt/ve-mcp
-sudo chown -R vemcp:vemcp /opt/ve-mcp/server
-cd /opt/ve-mcp/server && sudo -u vemcp npm ci && sudo -u vemcp npm run build && sudo -u vemcp npm test
+sudo chown -R vemcp:vemcp /opt/ve-mcp
+cd /opt/ve-mcp/backend
+sudo -u vemcp /opt/ve-mcp/venv/bin/pip install -r requirements.txt
+M="sudo -u vemcp /opt/ve-mcp/venv/bin/python manage.py"
+$M migrate && $M collectstatic --noinput && $M test talent
 sudo systemctl start ve-mcp
 ```
 
-**Backups:** back up `/opt/ve-mcp/data/enquiries.jsonl` and `audit.jsonl`. `talent.db` is rebuilt from the Bench Pool API on every start, so it doesn't need a backup.
+**Backups:** back up `/opt/ve-mcp/data/talent.sqlite3`. It holds the enquiries and the audit log; the profiles in it are rebuilt from the Bench Pool API. Copy it safely while the service runs with SQLite's backup API (same one-liner as above, with a dated file name), not with a plain `cp`.
 
 ## Security notes
 
 - **Who can see profiles:** anyone holding the connector link sees bench staff names, work emails, employee IDs and photos. Treat the link like a password, and change `ACCESS_KEY` if it leaks. Legal/HR should confirm that showing these details to buyers is approved before launch.
-- **Secrets:** `/opt/ve-mcp/.env` holds the Bench Pool key, the access key and the SMTP password. Keep it mode 600, owned by `vemcp`, and out of widely readable backups.
-- **Stored data:** `enquiries.jsonl` holds the buyer's name, email and message. `audit.jsonl` stores buyer emails only as hashes.
-- **Built-in checks:** requests without the key get `403`; the service checks the `Host` header against `ALLOWED_HOSTS`; rate limits apply per IP and per buyer email; photos load only from the Bench Pool's S3 address.
-- **Exposure:** the service listens on 127.0.0.1 only; nginx is the only way in.
+- **Secrets:** `/opt/ve-mcp/.env` holds the Bench Pool key, the access key, the Django secret and the SMTP password. Keep it mode 600, owned by `vemcp`, and out of widely readable backups.
+- **Stored data:** the enquiries table holds the buyer's name, email and message. The audit log stores buyer emails only as hashes.
+- **Built-in checks:** requests without the key get `403`; Django rejects any `Host` header not in `ALLOWED_HOSTS`; rate limits per IP and per buyer email are shared by all workers; photos load only from the Bench Pool's S3 address.
+- **Admin pages:** read-only, behind Django sign-in. Limit `/admin/` to office IPs in nginx, or set `ADMIN_URL=` to turn them off.
+- **Exposure:** gunicorn listens on 127.0.0.1 only; nginx is the only way in. `DJANGO_DEBUG` must stay off.

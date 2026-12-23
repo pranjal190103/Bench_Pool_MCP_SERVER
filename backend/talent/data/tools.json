@@ -1,0 +1,390 @@
+[
+  {
+    "name": "find_experts",
+    "title": "Find Virtual Employee experts",
+    "description": "Searches Virtual Employee's profile database and returns matching profiles ranked by fit, with reasons and gaps. Use this first whenever the user wants to hire, outsource to or find a person for any kind of work, e.g. 'I want a Python developer', 'need someone for my Xero books', 'senior Java engineer, US hours'. Pass the request in the user's words with spelling corrected; add the other fields only if the user stated them. Bench profiles show the person's name, work email, employee ID and photo. An empty result means no profile matches: say so and do not invent one.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "request": {
+          "description": "What the user asked for, in their words, including any job title",
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 500
+        },
+        "role_id": {
+          "description": "Only if known from search_roles or build_role_brief",
+          "type": "string",
+          "enum": [
+            "full-stack-web-developer",
+            "mobile-app-developer",
+            "python-developer",
+            "dotnet-developer",
+            "qa-engineer",
+            "devops-engineer",
+            "ui-ux-designer",
+            "graphic-designer",
+            "video-editor",
+            "digital-marketing-specialist",
+            "content-writer",
+            "accountant",
+            "virtual-assistant",
+            "customer-support-executive",
+            "medical-billing-specialist"
+          ]
+        },
+        "skills": {
+          "description": "Skills the user named",
+          "maxItems": 15,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        "seniority": {
+          "description": "junior 1–3 years, mid 3–6, senior 6+; any ignores the level in the request",
+          "type": "string",
+          "enum": [
+            "junior",
+            "mid",
+            "senior",
+            "any"
+          ]
+        },
+        "timezone": {
+          "description": "Client's working hours, e.g. UK, US Eastern, US Pacific, Australia; any ignores it",
+          "type": "string",
+          "maxLength": 60
+        },
+        "industry": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "available_now": {
+          "description": "True to show only people who can start immediately",
+          "type": "boolean"
+        },
+        "limit": {
+          "description": "Most profiles to return (default 5)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    },
+    "_meta": {
+      "ui": {
+        "resourceUri": "ui://virtual-employee/studio.html"
+      },
+      "ui/resourceUri": "ui://virtual-employee/studio.html"
+    }
+  },
+  {
+    "name": "search_roles",
+    "title": "Find Virtual Employee roles",
+    "description": "Finds roles VE can staff that match a business need, job title or skill, e.g. 'someone to manage our Xero books' or 'React developer'. Returns role IDs to use with the other tools. An empty result means VE's catalogue has no matching role.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 500,
+          "description": "The need, job title or skills, in the user's words"
+        },
+        "limit": {
+          "description": "Most results to return (default 5)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "query"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "get_role_details",
+    "title": "Get role details",
+    "description": "Returns the skills, typical tasks, experience bands and scoping questions for one VE role. Use a role_id from search_roles.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "role_id": {
+          "type": "string",
+          "enum": [
+            "full-stack-web-developer",
+            "mobile-app-developer",
+            "python-developer",
+            "dotnet-developer",
+            "qa-engineer",
+            "devops-engineer",
+            "ui-ux-designer",
+            "graphic-designer",
+            "video-editor",
+            "digital-marketing-specialist",
+            "content-writer",
+            "accountant",
+            "virtual-assistant",
+            "customer-support-executive",
+            "medical-billing-specialist"
+          ],
+          "description": "Role ID from search_roles"
+        }
+      },
+      "required": [
+        "role_id"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "get_hiring_process",
+    "title": "Explain how hiring through VE works",
+    "description": "Explains VE's hiring steps, engagement models, employment arrangement, NDA and data-security practice. Does not include prices.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "topic": {
+          "description": "Limit the answer to one topic (default all)",
+          "type": "string",
+          "enum": [
+            "all",
+            "steps",
+            "engagement_models",
+            "confidentiality"
+          ]
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "build_role_brief",
+    "title": "Build a role brief",
+    "description": "Turns a hiring need, however vague, into a structured job brief: title, responsibilities, must-have and nice-to-have skills, experience, engagement, time zone and start date. Marks which fields were provided, inferred or only suggested, and lists open questions to ask the user. Nothing is sent anywhere. Call again with the user's answers to refine the brief.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "need": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000,
+          "description": "The hiring need in the user's own words"
+        },
+        "role_id": {
+          "description": "Role ID if already known",
+          "type": "string",
+          "enum": [
+            "full-stack-web-developer",
+            "mobile-app-developer",
+            "python-developer",
+            "dotnet-developer",
+            "qa-engineer",
+            "devops-engineer",
+            "ui-ux-designer",
+            "graphic-designer",
+            "video-editor",
+            "digital-marketing-specialist",
+            "content-writer",
+            "accountant",
+            "virtual-assistant",
+            "customer-support-executive",
+            "medical-billing-specialist"
+          ]
+        },
+        "job_title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "must_have_skills": {
+          "maxItems": 15,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        "nice_to_have_skills": {
+          "maxItems": 15,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        "responsibilities": {
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "seniority": {
+          "description": "junior 1–3 years, mid 3–6, senior 6+",
+          "type": "string",
+          "enum": [
+            "junior",
+            "mid",
+            "senior"
+          ]
+        },
+        "engagement_model": {
+          "type": "string",
+          "enum": [
+            "full_time",
+            "part_time",
+            "project"
+          ]
+        },
+        "timezone": {
+          "description": "Time zone the working hours must overlap with, e.g. UK or US Eastern",
+          "type": "string",
+          "maxLength": 60
+        },
+        "start_date": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "industry": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "team_context": {
+          "description": "Who they will work with and report to",
+          "type": "string",
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "need"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    },
+    "_meta": {
+      "ui": {
+        "resourceUri": "ui://virtual-employee/studio.html"
+      },
+      "ui/resourceUri": "ui://virtual-employee/studio.html"
+    }
+  },
+  {
+    "name": "submit_hiring_enquiry",
+    "title": "Send a hiring enquiry to Virtual Employee",
+    "description": "Sends a role brief and business contact details to Virtual Employee. Use only after the user has reviewed them and asked to send. consent_to_contact must be true only if the user has explicitly agreed to be contacted by VE.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "work_email": {
+          "type": "string",
+          "maxLength": 254,
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+        },
+        "company": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "country": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "role_brief": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "What the user needs, as approved by them, e.g. brief_text from build_role_brief"
+        },
+        "profile_ids": {
+          "description": "profile_id values from find_experts that the user wants résumés for",
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "consent_to_contact": {
+          "type": "boolean",
+          "description": "True only if the user explicitly agreed to be contacted"
+        }
+      },
+      "required": [
+        "name",
+        "work_email",
+        "role_brief",
+        "consent_to_contact"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    },
+    "_meta": {
+      "ui": {
+        "resourceUri": "ui://virtual-employee/studio.html"
+      },
+      "ui/resourceUri": "ui://virtual-employee/studio.html"
+    }
+  }
+]

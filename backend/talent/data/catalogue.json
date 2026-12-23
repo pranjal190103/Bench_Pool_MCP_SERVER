@@ -1,0 +1,611 @@
+{
+  "seniority_years": {
+    "junior": {
+      "min": 1,
+      "max": 3,
+      "label": "1–3 years"
+    },
+    "mid": {
+      "min": 3,
+      "max": 6,
+      "label": "3–6 years"
+    },
+    "senior": {
+      "min": 6,
+      "max": null,
+      "label": "6+ years"
+    }
+  },
+  "roles": [
+    {
+      "id": "full-stack-web-developer",
+      "title": "Full-stack web developer",
+      "family": "Software development",
+      "aliases": [
+        "web developer",
+        "website developer",
+        "full stack",
+        "frontend",
+        "backend",
+        "web app",
+        "saas",
+        "ecommerce developer"
+      ],
+      "summary": "Builds and maintains web applications across the browser, server and database.",
+      "core_skills": [
+        "JavaScript",
+        "TypeScript",
+        "React",
+        "Node.js",
+        "HTML/CSS",
+        "REST APIs",
+        "SQL",
+        "Git"
+      ],
+      "optional_skills": [
+        "Next.js",
+        "Vue.js",
+        "Angular",
+        "PHP",
+        "Laravel",
+        "MongoDB",
+        "AWS",
+        "Docker",
+        "Shopify",
+        "WordPress"
+      ],
+      "typical_tasks": [
+        "Build new features end to end, from UI to database",
+        "Integrate third-party APIs such as payments, CRM and email",
+        "Fix bugs and improve page speed",
+        "Write automated tests and take part in code review",
+        "Maintain deployment pipelines with the client's team"
+      ],
+      "scoping_questions": [
+        "What is the current stack, or is this a new build?",
+        "Will they join an existing team, and who reviews their code?",
+        "Is the work mostly frontend, mostly backend, or both?"
+      ]
+    },
+    {
+      "id": "mobile-app-developer",
+      "title": "Mobile app developer",
+      "family": "Software development",
+      "aliases": [
+        "app developer",
+        "ios developer",
+        "android developer",
+        "mobile developer",
+        "iphone app",
+        "android app"
+      ],
+      "summary": "Builds and maintains iOS and Android apps, natively or cross-platform.",
+      "core_skills": [
+        "Flutter",
+        "React Native",
+        "Swift",
+        "Kotlin",
+        "REST APIs",
+        "Git"
+      ],
+      "optional_skills": [
+        "Firebase",
+        "GraphQL",
+        "App Store publishing",
+        "Google Play publishing",
+        "TypeScript"
+      ],
+      "typical_tasks": [
+        "Build app screens and features from designs",
+        "Connect the app to back-end APIs",
+        "Publish releases to the App Store and Google Play",
+        "Fix crashes and improve performance"
+      ],
+      "scoping_questions": [
+        "iOS, Android or both? Native or cross-platform?",
+        "Is there an existing app and codebase?",
+        "Who provides the designs and the back end?"
+      ]
+    },
+    {
+      "id": "python-developer",
+      "title": "Python developer",
+      "family": "Software development",
+      "aliases": [
+        "django developer",
+        "backend python",
+        "automation developer",
+        "scripting",
+        "api developer"
+      ],
+      "summary": "Builds back-end services, APIs, automations and data pipelines in Python.",
+      "core_skills": [
+        "Python",
+        "Django",
+        "FastAPI",
+        "SQL",
+        "REST APIs",
+        "Git"
+      ],
+      "optional_skills": [
+        "Flask",
+        "PostgreSQL",
+        "pandas",
+        "Celery",
+        "AWS",
+        "Docker",
+        "LLM APIs",
+        "Web scraping"
+      ],
+      "typical_tasks": [
+        "Build and maintain APIs and back-end services",
+        "Automate business workflows and reports",
+        "Build data pipelines and integrations",
+        "Write tests and documentation"
+      ],
+      "scoping_questions": [
+        "Is this product development, automation or data work?",
+        "Which frameworks and cloud does the team use today?"
+      ]
+    },
+    {
+      "id": "dotnet-developer",
+      "title": ".NET developer",
+      "family": "Software development",
+      "aliases": [
+        "c# developer",
+        "asp.net",
+        "dot net",
+        "microsoft stack"
+      ],
+      "summary": "Builds and maintains applications on the Microsoft .NET stack.",
+      "core_skills": [
+        "C#",
+        "ASP.NET Core",
+        "SQL Server",
+        "Entity Framework",
+        "REST APIs",
+        "Git"
+      ],
+      "optional_skills": [
+        "Azure",
+        "Blazor",
+        "Angular",
+        "React",
+        "Microservices"
+      ],
+      "typical_tasks": [
+        "Develop features in existing .NET applications",
+        "Modernise legacy .NET Framework code",
+        "Build and document APIs",
+        "Optimise SQL Server queries"
+      ],
+      "scoping_questions": [
+        "Which .NET version is the codebase on today?",
+        "Is any migration to Azure or .NET Core planned?"
+      ]
+    },
+    {
+      "id": "qa-engineer",
+      "title": "QA and test engineer",
+      "family": "Software development",
+      "aliases": [
+        "tester",
+        "software tester",
+        "qa",
+        "quality assurance",
+        "test automation"
+      ],
+      "summary": "Plans and runs manual and automated tests so releases ship without regressions.",
+      "core_skills": [
+        "Manual testing",
+        "Test planning",
+        "Selenium",
+        "Playwright",
+        "API testing",
+        "Jira"
+      ],
+      "optional_skills": [
+        "Cypress",
+        "Postman",
+        "Appium",
+        "Performance testing",
+        "CI/CD"
+      ],
+      "typical_tasks": [
+        "Write test plans and test cases from requirements",
+        "Build and maintain automated regression suites",
+        "Log, triage and retest defects",
+        "Test APIs and mobile apps"
+      ],
+      "scoping_questions": [
+        "Manual testing, automation, or both?",
+        "Web, mobile or API? Which tools does the team use?"
+      ]
+    },
+    {
+      "id": "devops-engineer",
+      "title": "DevOps and cloud engineer",
+      "family": "Software development",
+      "aliases": [
+        "devops",
+        "cloud engineer",
+        "sre",
+        "infrastructure",
+        "aws engineer",
+        "sysadmin"
+      ],
+      "summary": "Runs cloud infrastructure, deployment pipelines and monitoring.",
+      "core_skills": [
+        "AWS",
+        "Docker",
+        "Kubernetes",
+        "Terraform",
+        "CI/CD",
+        "Linux"
+      ],
+      "optional_skills": [
+        "Azure",
+        "Google Cloud",
+        "GitHub Actions",
+        "Prometheus",
+        "Ansible"
+      ],
+      "typical_tasks": [
+        "Build and maintain CI/CD pipelines",
+        "Manage cloud infrastructure as code",
+        "Set up monitoring, alerts and backups",
+        "Reduce cloud spend and harden security settings"
+      ],
+      "scoping_questions": [
+        "Which cloud provider, and how large is the estate?",
+        "Is on-call or out-of-hours cover needed?"
+      ]
+    },
+    {
+      "id": "ui-ux-designer",
+      "title": "UI/UX designer",
+      "family": "Design",
+      "aliases": [
+        "ux designer",
+        "ui designer",
+        "product designer",
+        "app design",
+        "website design",
+        "figma"
+      ],
+      "summary": "Designs interfaces and user journeys for websites and apps.",
+      "core_skills": [
+        "Figma",
+        "Wireframing",
+        "Prototyping",
+        "User research",
+        "Design systems"
+      ],
+      "optional_skills": [
+        "Adobe XD",
+        "Usability testing",
+        "HTML/CSS",
+        "Accessibility"
+      ],
+      "typical_tasks": [
+        "Map user journeys and produce wireframes",
+        "Design high-fidelity screens and clickable prototypes",
+        "Maintain a design system",
+        "Run usability tests and act on findings"
+      ],
+      "scoping_questions": [
+        "Is there an existing brand and design system?",
+        "Who will build the designs: an in-house team or a VE developer?"
+      ]
+    },
+    {
+      "id": "graphic-designer",
+      "title": "Graphic designer",
+      "family": "Design",
+      "aliases": [
+        "designer",
+        "brand designer",
+        "social media graphics",
+        "logo design",
+        "print design",
+        "creative"
+      ],
+      "summary": "Produces brand, marketing, social and print graphics.",
+      "core_skills": [
+        "Adobe Photoshop",
+        "Adobe Illustrator",
+        "Adobe InDesign",
+        "Branding",
+        "Typography"
+      ],
+      "optional_skills": [
+        "Canva",
+        "Motion graphics",
+        "Packaging design",
+        "Figma"
+      ],
+      "typical_tasks": [
+        "Create social media and ad creatives",
+        "Design brochures, presentations and print collateral",
+        "Apply and extend brand guidelines"
+      ],
+      "scoping_questions": [
+        "What mix of digital and print work?",
+        "Roughly how many pieces a week?"
+      ]
+    },
+    {
+      "id": "video-editor",
+      "title": "Video editor",
+      "family": "Design",
+      "aliases": [
+        "video editing",
+        "youtube editor",
+        "reels",
+        "motion designer",
+        "animator"
+      ],
+      "summary": "Edits video for social channels, ads, courses and corporate use.",
+      "core_skills": [
+        "Adobe Premiere Pro",
+        "Adobe After Effects",
+        "Colour correction",
+        "Sound editing"
+      ],
+      "optional_skills": [
+        "DaVinci Resolve",
+        "Final Cut Pro",
+        "Motion graphics",
+        "Subtitling"
+      ],
+      "typical_tasks": [
+        "Cut long-form footage into short social clips",
+        "Add captions, graphics and music",
+        "Edit course or webinar recordings"
+      ],
+      "scoping_questions": [
+        "Which platforms is the video for, and what volume each week?",
+        "Is raw footage supplied, or is stock footage needed?"
+      ]
+    },
+    {
+      "id": "digital-marketing-specialist",
+      "title": "Digital marketing specialist (SEO and paid media)",
+      "family": "Marketing",
+      "aliases": [
+        "seo",
+        "seo specialist",
+        "ppc",
+        "google ads",
+        "facebook ads",
+        "meta ads",
+        "digital marketer",
+        "performance marketing",
+        "sem"
+      ],
+      "summary": "Grows traffic and leads through search optimisation and paid campaigns.",
+      "core_skills": [
+        "SEO",
+        "Google Ads",
+        "Google Analytics",
+        "Google Search Console",
+        "Keyword research"
+      ],
+      "optional_skills": [
+        "Meta Ads",
+        "LinkedIn Ads",
+        "SEMrush",
+        "Ahrefs",
+        "Email marketing",
+        "HubSpot"
+      ],
+      "typical_tasks": [
+        "Run technical and on-page SEO audits",
+        "Plan, launch and optimise paid campaigns",
+        "Report on traffic, leads and conversion each month",
+        "Research keywords and competitors"
+      ],
+      "scoping_questions": [
+        "SEO, paid media, or both?",
+        "Who owns the ad accounts and the budget decisions?"
+      ]
+    },
+    {
+      "id": "content-writer",
+      "title": "Content writer",
+      "family": "Marketing",
+      "aliases": [
+        "copywriter",
+        "blog writer",
+        "writer",
+        "technical writer",
+        "content marketing"
+      ],
+      "summary": "Writes blogs, web pages, emails and other content in the client's voice.",
+      "core_skills": [
+        "SEO writing",
+        "Copywriting",
+        "Editing",
+        "Research"
+      ],
+      "optional_skills": [
+        "Technical writing",
+        "WordPress",
+        "Email marketing",
+        "Social media copy"
+      ],
+      "typical_tasks": [
+        "Write blog posts and landing pages to a brief",
+        "Edit and update existing content",
+        "Draft email newsletters and social posts"
+      ],
+      "scoping_questions": [
+        "Which subjects and industry? How technical?",
+        "UK or US English? Is there a style guide?"
+      ]
+    },
+    {
+      "id": "accountant",
+      "title": "Accountant and bookkeeper",
+      "family": "Finance and accounting",
+      "aliases": [
+        "accountant",
+        "bookkeeper",
+        "bookkeeping",
+        "accounts",
+        "accounting",
+        "finance assistant",
+        "payroll",
+        "accounts payable",
+        "accounts receivable"
+      ],
+      "summary": "Keeps the books, runs reconciliations and prepares management reports.",
+      "core_skills": [
+        "Bookkeeping",
+        "Bank reconciliation",
+        "Accounts payable",
+        "Accounts receivable",
+        "QuickBooks",
+        "Xero"
+      ],
+      "optional_skills": [
+        "Sage",
+        "Payroll",
+        "VAT returns",
+        "Management accounts",
+        "Excel",
+        "US GAAP",
+        "UK GAAP"
+      ],
+      "typical_tasks": [
+        "Record transactions and reconcile bank accounts",
+        "Manage supplier invoices and customer receipts",
+        "Prepare month-end and management reports",
+        "Support the client's accountant at year end"
+      ],
+      "scoping_questions": [
+        "Which accounting software, and which country's rules?",
+        "How many transactions a month, and how many entities?"
+      ],
+      "data_note": "Do not put bank logins, card numbers or tax ID numbers in the brief."
+    },
+    {
+      "id": "virtual-assistant",
+      "title": "Virtual assistant",
+      "family": "Administration and support",
+      "aliases": [
+        "va",
+        "executive assistant",
+        "personal assistant",
+        "admin assistant",
+        "office assistant",
+        "data entry"
+      ],
+      "summary": "Handles admin work such as inbox, calendar, research and data upkeep.",
+      "core_skills": [
+        "Email management",
+        "Calendar management",
+        "Research",
+        "Data entry",
+        "Google Workspace",
+        "Microsoft 365"
+      ],
+      "optional_skills": [
+        "CRM updates",
+        "Travel booking",
+        "Bookkeeping basics",
+        "Social media scheduling"
+      ],
+      "typical_tasks": [
+        "Manage the inbox and calendar",
+        "Research suppliers, prospects or topics",
+        "Keep spreadsheets and CRM records up to date",
+        "Prepare documents and presentations"
+      ],
+      "scoping_questions": [
+        "Which tasks take most of your time today?",
+        "Which tools will they need access to?"
+      ]
+    },
+    {
+      "id": "customer-support-executive",
+      "title": "Customer support executive",
+      "family": "Administration and support",
+      "aliases": [
+        "customer service",
+        "support agent",
+        "help desk",
+        "live chat",
+        "call centre",
+        "customer success"
+      ],
+      "summary": "Answers customers by email, chat or phone and keeps tickets moving.",
+      "core_skills": [
+        "Email support",
+        "Live chat",
+        "Ticketing",
+        "Zendesk",
+        "Written English"
+      ],
+      "optional_skills": [
+        "Freshdesk",
+        "Intercom",
+        "Phone support",
+        "Shopify",
+        "CRM updates"
+      ],
+      "typical_tasks": [
+        "Reply to customer tickets within agreed times",
+        "Handle order, refund and account queries",
+        "Escalate technical issues with clear notes",
+        "Update help-centre articles"
+      ],
+      "scoping_questions": [
+        "Which channels: email, chat, phone?",
+        "Which hours must be covered, in which time zone?"
+      ]
+    },
+    {
+      "id": "medical-billing-specialist",
+      "title": "Medical billing specialist",
+      "family": "Healthcare administration",
+      "aliases": [
+        "medical billing",
+        "medical coder",
+        "rcm",
+        "revenue cycle",
+        "claims",
+        "healthcare billing",
+        "ar follow up"
+      ],
+      "summary": "Handles claims, coding checks and payment follow-up for healthcare providers.",
+      "core_skills": [
+        "Medical billing",
+        "Claims submission",
+        "ICD-10",
+        "CPT",
+        "AR follow-up",
+        "Denial management"
+      ],
+      "optional_skills": [
+        "Eligibility verification",
+        "Payment posting",
+        "Athenahealth",
+        "eClinicalWorks",
+        "Kareo"
+      ],
+      "typical_tasks": [
+        "Submit and track insurance claims",
+        "Work denials and follow up on unpaid claims",
+        "Post payments and reconcile remittances",
+        "Verify patient eligibility before visits"
+      ],
+      "scoping_questions": [
+        "Which specialty, and which billing software?",
+        "Roughly how many claims a month?"
+      ],
+      "data_note": "Never include patient names, dates of birth, record numbers or any other patient information in the brief."
+    }
+  ]
+}

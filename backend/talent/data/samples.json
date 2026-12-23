@@ -1,0 +1,1115 @@
+[
+  {
+    "id": "SAMPLE-101",
+    "role_id": "full-stack-web-developer",
+    "headline": "Full-stack developer, React and Node.js SaaS products",
+    "years_experience": 7,
+    "skills": [
+      "JavaScript",
+      "TypeScript",
+      "React",
+      "Next.js",
+      "Node.js",
+      "PostgreSQL",
+      "SQL",
+      "REST APIs",
+      "AWS",
+      "Docker",
+      "Git",
+      "HTML/CSS"
+    ],
+    "industries": [
+      "SaaS",
+      "Fintech"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "US Eastern"
+    ],
+    "availability": "2_weeks",
+    "highlights": [
+      "Led the rebuild of a subscription billing dashboard",
+      "Set up end-to-end tests that cut regressions"
+    ],
+    "role_title": "Full-stack web developer"
+  },
+  {
+    "id": "SAMPLE-102",
+    "role_id": "full-stack-web-developer",
+    "headline": "PHP and Laravel developer for e-commerce",
+    "years_experience": 5,
+    "skills": [
+      "PHP",
+      "Laravel",
+      "JavaScript",
+      "Vue.js",
+      "MySQL",
+      "SQL",
+      "REST APIs",
+      "Shopify",
+      "WordPress",
+      "Git",
+      "HTML/CSS"
+    ],
+    "industries": [
+      "E-commerce",
+      "Retail"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "Australia"
+    ],
+    "availability": "immediate",
+    "highlights": [
+      "Built custom Shopify apps for stock sync",
+      "Migrated a WooCommerce store to Laravel"
+    ],
+    "role_title": "Full-stack web developer"
+  },
+  {
+    "id": "SAMPLE-103",
+    "role_id": "full-stack-web-developer",
+    "headline": "Junior front-end leaning full-stack developer",
+    "years_experience": 2,
+    "skills": [
+      "JavaScript",
+      "React",
+      "HTML/CSS",
+      "Node.js",
+      "MongoDB",
+      "Git"
+    ],
+    "industries": [
+      "Education"
+    ],
+    "timezone_overlap": [
+      "UK"
+    ],
+    "availability": "immediate",
+    "highlights": [
+      "Built component library for a learning platform"
+    ],
+    "role_title": "Full-stack web developer"
+  },
+  {
+    "id": "SAMPLE-104",
+    "role_id": "full-stack-web-developer",
+    "headline": "Senior TypeScript engineer, APIs and cloud",
+    "years_experience": 10,
+    "skills": [
+      "TypeScript",
+      "Node.js",
+      "React",
+      "Angular",
+      "REST APIs",
+      "GraphQL",
+      "SQL",
+      "AWS",
+      "Docker",
+      "Git",
+      "HTML/CSS"
+    ],
+    "industries": [
+      "Healthcare",
+      "SaaS"
+    ],
+    "timezone_overlap": [
+      "US Eastern",
+      "US Pacific"
+    ],
+    "availability": "1_month",
+    "highlights": [
+      "Designed a multi-tenant API serving many clinics",
+      "Mentored a team of four developers"
+    ],
+    "role_title": "Full-stack web developer"
+  },
+  {
+    "id": "SAMPLE-201",
+    "role_id": "mobile-app-developer",
+    "headline": "Flutter developer, consumer apps",
+    "years_experience": 5,
+    "skills": [
+      "Flutter",
+      "Dart",
+      "Firebase",
+      "REST APIs",
+      "App Store publishing",
+      "Google Play publishing",
+      "Git"
+    ],
+    "industries": [
+      "Fitness",
+      "E-commerce"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "US Eastern"
+    ],
+    "availability": "immediate",
+    "highlights": [
+      "Shipped three apps to both stores",
+      "Added offline mode to a workout app"
+    ],
+    "role_title": "Mobile app developer"
+  },
+  {
+    "id": "SAMPLE-202",
+    "role_id": "mobile-app-developer",
+    "headline": "Native iOS and Android developer",
+    "years_experience": 8,
+    "skills": [
+      "Swift",
+      "Kotlin",
+      "React Native",
+      "GraphQL",
+      "REST APIs",
+      "App Store publishing",
+      "Git"
+    ],
+    "industries": [
+      "Fintech",
+      "Logistics"
+    ],
+    "timezone_overlap": [
+      "US Eastern",
+      "US Pacific"
+    ],
+    "availability": "2_weeks",
+    "highlights": [
+      "Built a driver-tracking app used across a delivery fleet"
+    ],
+    "role_title": "Mobile app developer"
+  },
+  {
+    "id": "SAMPLE-301",
+    "role_id": "python-developer",
+    "headline": "Python back-end and automation developer",
+    "years_experience": 6,
+    "skills": [
+      "Python",
+      "Django",
+      "FastAPI",
+      "PostgreSQL",
+      "SQL",
+      "Celery",
+      "AWS",
+      "Docker",
+      "REST APIs",
+      "Git"
+    ],
+    "industries": [
+      "SaaS",
+      "Real estate"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "US Eastern"
+    ],
+    "availability": "2_weeks",
+    "highlights": [
+      "Automated lease-document processing",
+      "Built FastAPI services behind a React app"
+    ],
+    "role_title": "Python developer"
+  },
+  {
+    "id": "SAMPLE-302",
+    "role_id": "python-developer",
+    "headline": "Python data and LLM integration developer",
+    "years_experience": 4,
+    "skills": [
+      "Python",
+      "pandas",
+      "FastAPI",
+      "LLM APIs",
+      "Web scraping",
+      "SQL",
+      "Git"
+    ],
+    "industries": [
+      "Marketing",
+      "Research"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "Australia"
+    ],
+    "availability": "immediate",
+    "highlights": [
+      "Built a document-summary pipeline on an LLM API",
+      "Scraped and cleaned pricing data for analysts"
+    ],
+    "role_title": "Python developer"
+  },
+  {
+    "id": "SAMPLE-401",
+    "role_id": "dotnet-developer",
+    "headline": "Senior .NET developer, legacy modernisation",
+    "years_experience": 11,
+    "skills": [
+      "C#",
+      "ASP.NET Core",
+      "Entity Framework",
+      "SQL Server",
+      "Azure",
+      "Microservices",
+      "REST APIs",
+      "Git"
+    ],
+    "industries": [
+      "Insurance",
+      "Manufacturing"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "US Eastern"
+    ],
+    "availability": "1_month",
+    "highlights": [
+      "Moved a .NET Framework 4 app to .NET 8 on Azure"
+    ],
+    "role_title": ".NET developer"
+  },
+  {
+    "id": "SAMPLE-402",
+    "role_id": "dotnet-developer",
+    "headline": ".NET developer with Angular front ends",
+    "years_experience": 4,
+    "skills": [
+      "C#",
+      "ASP.NET Core",
+      "SQL Server",
+      "Angular",
+      "REST APIs",
+      "Git"
+    ],
+    "industries": [
+      "Logistics"
+    ],
+    "timezone_overlap": [
+      "UK"
+    ],
+    "availability": "immediate",
+    "highlights": [
+      "Built warehouse reporting screens"
+    ],
+    "role_title": ".NET developer"
+  },
+  {
+    "id": "SAMPLE-501",
+    "role_id": "qa-engineer",
+    "headline": "QA automation engineer, web and API",
+    "years_experience": 6,
+    "skills": [
+      "Playwright",
+      "Selenium",
+      "API testing",
+      "Postman",
+      "Test planning",
+      "Manual testing",
+      "Jira",
+      "CI/CD"
+    ],
+    "industries": [
+      "SaaS",
+      "Fintech"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "US Eastern"
+    ],
+    "availability": "immediate",
+    "highlights": [
+      "Grew a regression suite to cover every release path"
+    ],
+    "role_title": "QA and test engineer"
+  },
+  {
+    "id": "SAMPLE-502",
+    "role_id": "qa-engineer",
+    "headline": "Manual and mobile tester",
+    "years_experience": 3,
+    "skills": [
+      "Manual testing",
+      "Test planning",
+      "Appium",
+      "Jira",
+      "API testing"
+    ],
+    "industries": [
+      "E-commerce"
+    ],
+    "timezone_overlap": [
+      "Australia",
+      "UK"
+    ],
+    "availability": "2_weeks",
+    "highlights": [
+      "Ran release testing for a retail app"
+    ],
+    "role_title": "QA and test engineer"
+  },
+  {
+    "id": "SAMPLE-601",
+    "role_id": "devops-engineer",
+    "headline": "AWS DevOps engineer, Kubernetes and Terraform",
+    "years_experience": 8,
+    "skills": [
+      "AWS",
+      "Kubernetes",
+      "Docker",
+      "Terraform",
+      "CI/CD",
+      "GitHub Actions",
+      "Linux",
+      "Prometheus"
+    ],
+    "industries": [
+      "SaaS",
+      "Media"
+    ],
+    "timezone_overlap": [
+      "US Eastern",
+      "UK"
+    ],
+    "availability": "1_month",
+    "highlights": [
+      "Cut monthly cloud spend through rightsizing",
+      "Moved deploys from manual to GitOps"
+    ],
+    "role_title": "DevOps and cloud engineer"
+  },
+  {
+    "id": "SAMPLE-701",
+    "role_id": "ui-ux-designer",
+    "headline": "Product designer for B2B SaaS",
+    "years_experience": 6,
+    "skills": [
+      "Figma",
+      "Wireframing",
+      "Prototyping",
+      "User research",
+      "Design systems",
+      "Usability testing",
+      "Accessibility"
+    ],
+    "industries": [
+      "SaaS",
+      "Healthcare"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "US Eastern"
+    ],
+    "availability": "2_weeks",
+    "highlights": [
+      "Built a design system used across three products"
+    ],
+    "role_title": "UI/UX designer"
+  },
+  {
+    "id": "SAMPLE-702",
+    "role_id": "graphic-designer",
+    "headline": "Brand and social media designer",
+    "years_experience": 5,
+    "skills": [
+      "Adobe Photoshop",
+      "Adobe Illustrator",
+      "Adobe InDesign",
+      "Canva",
+      "Branding",
+      "Typography",
+      "Motion graphics"
+    ],
+    "industries": [
+      "Hospitality",
+      "Retail"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "Australia"
+    ],
+    "availability": "immediate",
+    "highlights": [
+      "Produces a weekly batch of social creatives for several brands"
+    ],
+    "role_title": "Graphic designer"
+  },
+  {
+    "id": "SAMPLE-703",
+    "role_id": "video-editor",
+    "headline": "Video editor for YouTube and short-form",
+    "years_experience": 4,
+    "skills": [
+      "Adobe Premiere Pro",
+      "Adobe After Effects",
+      "DaVinci Resolve",
+      "Subtitling",
+      "Sound editing",
+      "Colour correction"
+    ],
+    "industries": [
+      "Education",
+      "Media"
+    ],
+    "timezone_overlap": [
+      "US Eastern",
+      "US Pacific"
+    ],
+    "availability": "immediate",
+    "highlights": [
+      "Edits long podcasts into daily clips"
+    ],
+    "role_title": "Video editor"
+  },
+  {
+    "id": "SAMPLE-801",
+    "role_id": "digital-marketing-specialist",
+    "headline": "SEO specialist, technical and content SEO",
+    "years_experience": 7,
+    "skills": [
+      "SEO",
+      "Keyword research",
+      "Google Search Console",
+      "Google Analytics",
+      "Ahrefs",
+      "SEMrush"
+    ],
+    "industries": [
+      "SaaS",
+      "Legal",
+      "Healthcare"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "US Eastern"
+    ],
+    "availability": "2_weeks",
+    "highlights": [
+      "Recovered organic traffic after a site migration"
+    ],
+    "role_title": "Digital marketing specialist (SEO and paid media)"
+  },
+  {
+    "id": "SAMPLE-802",
+    "role_id": "digital-marketing-specialist",
+    "headline": "Paid media specialist, Google and Meta",
+    "years_experience": 5,
+    "skills": [
+      "Google Ads",
+      "Meta Ads",
+      "LinkedIn Ads",
+      "Google Analytics",
+      "Keyword research",
+      "HubSpot"
+    ],
+    "industries": [
+      "E-commerce",
+      "Education"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "Australia",
+      "US Eastern"
+    ],
+    "availability": "immediate",
+    "highlights": [
+      "Restructured campaigns to lower cost per lead"
+    ],
+    "role_title": "Digital marketing specialist (SEO and paid media)"
+  },
+  {
+    "id": "SAMPLE-803",
+    "role_id": "content-writer",
+    "headline": "B2B technology content writer",
+    "years_experience": 6,
+    "skills": [
+      "SEO writing",
+      "Copywriting",
+      "Technical writing",
+      "Editing",
+      "Research",
+      "WordPress"
+    ],
+    "industries": [
+      "SaaS",
+      "Cybersecurity"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "US Eastern"
+    ],
+    "availability": "immediate",
+    "highlights": [
+      "Writes long-form guides for developer audiences"
+    ],
+    "role_title": "Content writer"
+  },
+  {
+    "id": "SAMPLE-901",
+    "role_id": "accountant",
+    "headline": "Bookkeeper for UK small businesses",
+    "years_experience": 6,
+    "skills": [
+      "Bookkeeping",
+      "Bank reconciliation",
+      "Accounts payable",
+      "Accounts receivable",
+      "Xero",
+      "QuickBooks",
+      "VAT returns",
+      "Payroll",
+      "UK GAAP",
+      "Excel"
+    ],
+    "industries": [
+      "Retail",
+      "Professional services"
+    ],
+    "timezone_overlap": [
+      "UK"
+    ],
+    "availability": "immediate",
+    "highlights": [
+      "Keeps the books for several entities each month"
+    ],
+    "role_title": "Accountant and bookkeeper"
+  },
+  {
+    "id": "SAMPLE-902",
+    "role_id": "accountant",
+    "headline": "US-focused staff accountant",
+    "years_experience": 9,
+    "skills": [
+      "Bookkeeping",
+      "Bank reconciliation",
+      "Accounts payable",
+      "Accounts receivable",
+      "QuickBooks",
+      "Management accounts",
+      "US GAAP",
+      "Excel"
+    ],
+    "industries": [
+      "Real estate",
+      "Healthcare"
+    ],
+    "timezone_overlap": [
+      "US Eastern",
+      "US Pacific"
+    ],
+    "availability": "2_weeks",
+    "highlights": [
+      "Prepares month-end packs for a property group"
+    ],
+    "role_title": "Accountant and bookkeeper"
+  },
+  {
+    "id": "SAMPLE-1001",
+    "role_id": "virtual-assistant",
+    "headline": "Executive assistant to founders",
+    "years_experience": 5,
+    "skills": [
+      "Email management",
+      "Calendar management",
+      "Research",
+      "Travel booking",
+      "Google Workspace",
+      "Microsoft 365",
+      "CRM updates"
+    ],
+    "industries": [
+      "Professional services",
+      "Real estate"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "US Eastern"
+    ],
+    "availability": "immediate",
+    "highlights": [
+      "Runs the diaries of two company directors"
+    ],
+    "role_title": "Virtual assistant"
+  },
+  {
+    "id": "SAMPLE-1002",
+    "role_id": "virtual-assistant",
+    "headline": "Admin and data assistant",
+    "years_experience": 2,
+    "skills": [
+      "Data entry",
+      "Research",
+      "Google Workspace",
+      "CRM updates",
+      "Social media scheduling"
+    ],
+    "industries": [
+      "E-commerce"
+    ],
+    "timezone_overlap": [
+      "Australia",
+      "UK"
+    ],
+    "availability": "immediate",
+    "highlights": [
+      "Keeps product listings and CRM records current"
+    ],
+    "role_title": "Virtual assistant"
+  },
+  {
+    "id": "SAMPLE-1101",
+    "role_id": "customer-support-executive",
+    "headline": "Customer support lead, e-commerce",
+    "years_experience": 5,
+    "skills": [
+      "Email support",
+      "Live chat",
+      "Ticketing",
+      "Zendesk",
+      "Shopify",
+      "Written English",
+      "Phone support"
+    ],
+    "industries": [
+      "E-commerce",
+      "Retail"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "US Eastern"
+    ],
+    "availability": "2_weeks",
+    "highlights": [
+      "Kept first-reply times low through peak season"
+    ],
+    "role_title": "Customer support executive"
+  },
+  {
+    "id": "SAMPLE-1201",
+    "role_id": "medical-billing-specialist",
+    "headline": "Medical billing and AR specialist",
+    "years_experience": 7,
+    "skills": [
+      "Medical billing",
+      "Claims submission",
+      "ICD-10",
+      "CPT",
+      "AR follow-up",
+      "Denial management",
+      "Eligibility verification",
+      "eClinicalWorks"
+    ],
+    "industries": [
+      "Healthcare"
+    ],
+    "timezone_overlap": [
+      "US Eastern",
+      "US Pacific"
+    ],
+    "availability": "immediate",
+    "highlights": [
+      "Reduced old receivables for a multi-specialty practice"
+    ],
+    "role_title": "Medical billing specialist"
+  },
+  {
+    "id": "SAMPLE-1301",
+    "role_title": "Java developer",
+    "role_id": null,
+    "headline": "Java and Spring Boot back-end developer",
+    "years_experience": 8,
+    "skills": [
+      "Java",
+      "Spring Boot",
+      "Hibernate",
+      "Microservices",
+      "SQL",
+      "REST APIs",
+      "Docker",
+      "Git"
+    ],
+    "industries": [
+      "Banking",
+      "Insurance"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "US Eastern"
+    ],
+    "availability": "1_month",
+    "highlights": [
+      "Split a policy system into Spring Boot services"
+    ]
+  },
+  {
+    "id": "SAMPLE-1302",
+    "role_title": "WordPress developer",
+    "role_id": null,
+    "headline": "WordPress and WooCommerce developer",
+    "years_experience": 5,
+    "skills": [
+      "WordPress",
+      "WooCommerce",
+      "PHP",
+      "Elementor",
+      "JavaScript",
+      "HTML/CSS",
+      "MySQL"
+    ],
+    "industries": [
+      "E-commerce",
+      "Hospitality"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "Australia"
+    ],
+    "availability": "immediate",
+    "highlights": [
+      "Builds and maintains sites for several agencies"
+    ]
+  },
+  {
+    "id": "SAMPLE-1303",
+    "role_title": "Data analyst",
+    "role_id": null,
+    "headline": "Data analyst, Power BI and SQL",
+    "years_experience": 5,
+    "skills": [
+      "Power BI",
+      "SQL",
+      "Excel",
+      "Python",
+      "Tableau",
+      "Data modelling"
+    ],
+    "industries": [
+      "Retail",
+      "Logistics"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "US Eastern"
+    ],
+    "availability": "2_weeks",
+    "highlights": [
+      "Replaced weekly spreadsheets with live dashboards"
+    ]
+  },
+  {
+    "id": "SAMPLE-1304",
+    "role_title": "Machine learning engineer",
+    "role_id": null,
+    "headline": "Machine learning engineer, NLP and LLM apps",
+    "years_experience": 6,
+    "skills": [
+      "Python",
+      "PyTorch",
+      "Machine learning",
+      "NLP",
+      "LLM APIs",
+      "AWS",
+      "Docker"
+    ],
+    "industries": [
+      "SaaS",
+      "Healthcare"
+    ],
+    "timezone_overlap": [
+      "US Eastern",
+      "UK"
+    ],
+    "availability": "1_month",
+    "highlights": [
+      "Built a support-ticket classifier used daily"
+    ]
+  },
+  {
+    "id": "SAMPLE-1305",
+    "role_title": "Data entry operator",
+    "role_id": null,
+    "headline": "High-volume data entry operator",
+    "years_experience": 3,
+    "skills": [
+      "Data entry",
+      "Excel",
+      "Google Sheets",
+      "Data cleaning"
+    ],
+    "industries": [
+      "E-commerce",
+      "Insurance"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "US Eastern",
+      "Australia"
+    ],
+    "availability": "immediate",
+    "highlights": [
+      "Keeps a large product catalogue accurate"
+    ]
+  },
+  {
+    "id": "SAMPLE-1306",
+    "role_title": "CAD technician",
+    "role_id": null,
+    "headline": "Architectural CAD technician, AutoCAD and Revit",
+    "years_experience": 7,
+    "skills": [
+      "AutoCAD",
+      "Revit",
+      "SketchUp",
+      "BIM",
+      "Construction drawings"
+    ],
+    "industries": [
+      "Construction",
+      "Architecture"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "Australia"
+    ],
+    "availability": "2_weeks",
+    "highlights": [
+      "Produces planning and building-control drawings"
+    ]
+  },
+  {
+    "id": "SAMPLE-1307",
+    "role_title": "Interior designer",
+    "role_id": null,
+    "headline": "Interior designer and 3D visualiser",
+    "years_experience": 6,
+    "skills": [
+      "3ds Max",
+      "V-Ray",
+      "SketchUp",
+      "AutoCAD",
+      "Space planning"
+    ],
+    "industries": [
+      "Hospitality",
+      "Real estate"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "US Eastern"
+    ],
+    "availability": "2_weeks",
+    "highlights": [
+      "Renders hotel rooms and show homes"
+    ]
+  },
+  {
+    "id": "SAMPLE-1308",
+    "role_title": "Recruiter",
+    "role_id": null,
+    "headline": "IT and healthcare recruiter",
+    "years_experience": 5,
+    "skills": [
+      "Sourcing",
+      "LinkedIn Recruiter",
+      "Candidate screening",
+      "Interview scheduling",
+      "Applicant tracking systems"
+    ],
+    "industries": [
+      "Staffing",
+      "Healthcare"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "US Eastern"
+    ],
+    "availability": "immediate",
+    "highlights": [
+      "Fills technical vacancies for a staffing agency"
+    ]
+  },
+  {
+    "id": "SAMPLE-1309",
+    "role_title": "Paralegal",
+    "role_id": null,
+    "headline": "Legal assistant for UK conveyancing",
+    "years_experience": 6,
+    "skills": [
+      "Legal research",
+      "Document drafting",
+      "Case management",
+      "Conveyancing"
+    ],
+    "industries": [
+      "Legal"
+    ],
+    "timezone_overlap": [
+      "UK"
+    ],
+    "availability": "2_weeks",
+    "highlights": [
+      "Prepares conveyancing files for solicitors"
+    ]
+  },
+  {
+    "id": "SAMPLE-1310",
+    "role_title": "Lead generation specialist",
+    "role_id": null,
+    "headline": "B2B lead generation and outreach specialist",
+    "years_experience": 4,
+    "skills": [
+      "Lead generation",
+      "LinkedIn Sales Navigator",
+      "Cold email",
+      "HubSpot",
+      "CRM updates"
+    ],
+    "industries": [
+      "SaaS",
+      "Professional services"
+    ],
+    "timezone_overlap": [
+      "US Eastern",
+      "UK"
+    ],
+    "availability": "immediate",
+    "highlights": [
+      "Books meetings for a software sales team"
+    ]
+  },
+  {
+    "id": "SAMPLE-1311",
+    "role_title": "E-commerce manager",
+    "role_id": null,
+    "headline": "Amazon and Shopify store manager",
+    "years_experience": 6,
+    "skills": [
+      "Amazon Seller Central",
+      "Shopify",
+      "Product listings",
+      "Amazon PPC",
+      "Inventory management"
+    ],
+    "industries": [
+      "E-commerce",
+      "Retail"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "US Eastern",
+      "Australia"
+    ],
+    "availability": "immediate",
+    "highlights": [
+      "Runs listings and adverts for a homeware brand"
+    ]
+  },
+  {
+    "id": "SAMPLE-1312",
+    "role_title": "Salesforce developer",
+    "role_id": null,
+    "headline": "Salesforce developer and administrator",
+    "years_experience": 7,
+    "skills": [
+      "Salesforce",
+      "Apex",
+      "Lightning Web Components",
+      "SOQL",
+      "Salesforce administration"
+    ],
+    "industries": [
+      "Financial services",
+      "SaaS"
+    ],
+    "timezone_overlap": [
+      "US Eastern",
+      "US Pacific"
+    ],
+    "availability": "1_month",
+    "highlights": [
+      "Automated a quote-to-cash process"
+    ]
+  },
+  {
+    "id": "SAMPLE-1313",
+    "role_title": "Project manager",
+    "role_id": null,
+    "headline": "Agile project manager for digital teams",
+    "years_experience": 9,
+    "skills": [
+      "Project management",
+      "Scrum",
+      "Jira",
+      "Stakeholder management",
+      "Risk management"
+    ],
+    "industries": [
+      "SaaS",
+      "Media"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "US Eastern"
+    ],
+    "availability": "2_weeks",
+    "highlights": [
+      "Runs delivery for three product squads"
+    ]
+  },
+  {
+    "id": "SAMPLE-1314",
+    "role_title": "Python developer",
+    "role_id": "python-developer",
+    "headline": "Junior Python developer, scripting and Flask",
+    "years_experience": 2,
+    "skills": [
+      "Python",
+      "Flask",
+      "SQL",
+      "Web scraping",
+      "Git"
+    ],
+    "industries": [
+      "E-commerce"
+    ],
+    "timezone_overlap": [
+      "UK",
+      "Australia"
+    ],
+    "availability": "immediate",
+    "highlights": [
+      "Automated a daily stock report"
+    ]
+  },
+  {
+    "id": "SAMPLE-1315",
+    "role_title": "Python developer",
+    "role_id": "python-developer",
+    "headline": "Senior Python and Django engineer",
+    "years_experience": 9,
+    "skills": [
+      "Python",
+      "Django",
+      "PostgreSQL",
+      "AWS",
+      "Docker",
+      "REST APIs",
+      "Celery",
+      "Git"
+    ],
+    "industries": [
+      "Fintech",
+      "Healthcare"
+    ],
+    "timezone_overlap": [
+      "US Eastern",
+      "US Pacific"
+    ],
+    "availability": "1_month",
+    "highlights": [
+      "Led the back end of an online booking platform"
+    ]
+  }
+]

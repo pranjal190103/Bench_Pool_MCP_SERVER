@@ -4,14 +4,14 @@
 
 A buyer types *"I need a Python developer for UK hours"* in Claude or ChatGPT. The assistant searches Virtual Employee's live bench and shows matching people in the chat as an interactive card: photo, name, employee ID, skills, fit score and availability. From the card the buyer can **start a trial**, **shortlist** people and **request their résumés**. The request is emailed straight to VE's sales inbox.
 
-One remote [MCP](https://modelcontextprotocol.io) server serves both assistants.
+One remote [MCP](https://modelcontextprotocol.io) server, built with **Django**, serves both assistants.
 
 > **New to the project?** Read the [project guide](docs/PROJECT-GUIDE.md): architecture, data flow, search algorithm, security model, design decisions and how to change things.
 
-![Node](https://img.shields.io/badge/node-%E2%89%A522.13-339933?logo=node.js&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![Python](https://img.shields.io/badge/python-%E2%89%A53.10-3776AB?logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-Streamable%20HTTP-000000)
-![Tests](https://img.shields.io/badge/tests-50%20passing-2ea44f)
+![Tests](https://img.shields.io/badge/tests-59%20passing-2ea44f)
 ![Status](https://img.shields.io/badge/status-proof%20of%20concept-orange)
 
 ---
@@ -25,7 +25,7 @@ One remote [MCP](https://modelcontextprotocol.io) server serves both assistants.
 - [Where profiles come from](#where-profiles-come-from)
 - [Tools](#tools)
 - [The in-chat card](#the-in-chat-card)
-- [Enquiry email](#enquiry-email)
+- [Enquiries and email](#enquiries-and-email)
 - [Configuration](#configuration)
 - [Connect it to Claude or ChatGPT](#connect-it-to-claude-or-chatgpt)
 - [Deploy to a server](#deploy-to-a-server)
@@ -40,18 +40,18 @@ One remote [MCP](https://modelcontextprotocol.io) server serves both assistants.
 ```mermaid
 flowchart LR
     B["Buyer in Claude / ChatGPT<br/><i>I need a Python developer</i>"] --> A[AI assistant]
-    A -- "MCP over HTTPS<br/>(?key=access key)" --> S[VE Talent Connector]
+    A -- "MCP over HTTPS<br/>(?key=access key)" --> S["VE Talent Connector<br/>(Django)"]
     S -- "every 30 min" --> BP[(VE Bench Pool API)]
-    S --- DB[(SQLite<br/>talent.db)]
+    S --- DB[(SQLite<br/>profiles · enquiries · audit)]
     S -- "interactive card" --> A
     S -- "enquiry email (SMTP)" --> M[VE sales inbox]
     A -. "Start a trial" .-> T[trials.virtualemployee.com]
 ```
 
-1. The server loads VE's bench from the Bench Pool API at start-up and every 30 minutes, and keeps a copy in SQLite.
+1. The server keeps a copy of VE's bench from the Bench Pool API in SQLite and refreshes it every 30 minutes.
 2. The assistant calls `find_experts` with the buyer's words. The server works out the role, skills, seniority, time zone and industry, then ranks every bench profile out of 100.
 3. The results come back as an interactive card (MCP Apps), and as plain text for clients without card support.
-4. When the buyer requests résumés, the server checks the enquiry (consent, no sensitive data, rate limits), emails it to sales and returns a reference such as `VE-ENQ-…`.
+4. When the buyer requests résumés, the server checks the enquiry (consent, no sensitive data, rate limits), emails it to sales, stores it, and returns a reference such as `VE-ENQ-…`.
 
 ## Features
 
@@ -63,18 +63,23 @@ flowchart LR
 - **Shortlist → request résumés**, with a preview of exactly what is sent, a consent checkbox and a reference number.
 - **Job-brief writer.** Turns a vague need into a structured brief, and marks which fields were provided, inferred or suggested.
 - **Guard-rails enforced on the server,** so the assistant can't skip them: consent, sensitive-data blocking, rate limits, duplicate suppression and an access key.
+- **Django admin** for sales and staff: read enquiries, profiles, the audit log and sync status.
 - **One server, two assistants.** Works in Claude and ChatGPT. Enquiries are tagged with the platform they came from.
 
 ## Quick start
 
-Requires **Node.js 22.13 or newer** (it uses the built-in `node:sqlite`).
+Requires **Python 3.10 or newer**.
 
 ```bash
 git clone <this-repo>
-cd Talent-Poc/server
-npm install
-npm test           # 50 tests
-npm run dev        # MCP: http://127.0.0.1:3000/mcp   Preview: http://127.0.0.1:3000/preview
+cd Talent-Poc/backend
+python -m venv .venv
+.venv/Scripts/activate            # Windows (PowerShell: .venv\Scripts\Activate.ps1)
+# source .venv/bin/activate       # macOS / Linux
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py test talent       # 59 tests
+python manage.py runserver 127.0.0.1:3000
 ```
 
 Open **http://127.0.0.1:3000/preview** and search for *"I want a Python developer"*. With no Bench Pool key, the server shows 40 clearly labelled **sample** profiles.
@@ -85,28 +90,37 @@ To use the real bench, create `Talent-Poc/.env`:
 BP_API_KEY=your-bench-pool-key
 ```
 
-Restart the server. It loads the bench at start-up and logs how many people are shown.
+Then run `python manage.py sync_bench` and restart the server. The server also refreshes the bench by itself every 30 minutes.
 
 ## Project layout
 
 ```
 Talent-Poc/
-├── server/                 MCP server (TypeScript, official MCP SDK, Express)
-│   ├── src/
-│   │   ├── server.ts       tool definitions and assistant instructions
-│   │   ├── app.ts          HTTP app: /mcp, /health, /preview, access key
-│   │   ├── config.ts       settings and .env loading
-│   │   ├── db/             SQLite store, Bench Pool sync, CSV import
-│   │   ├── lib/            search, ranking, enquiry, mailer, guards, rate limits, audit
-│   │   └── data/           role catalogue, hiring process, sample profiles
-│   ├── public/studio.html  built in-chat card (generated from ui/)
-│   ├── scripts/            sync-bench, test-email, import, demo
-│   ├── templates/          CSV template for importing profiles
-│   └── test/               node:test suites
-├── ui/                     React in-chat card (MCP App), built with Vite into one file
-├── plugin/                 Claude plugin: manifest, server reference, 3 skills
-├── deploy/                 IT setup guide and .env template for a permanent server
-└── docs/                   project guide (architecture and internals) and PoC report (PDF)
+├── backend/                   Django project (the MCP server)
+│   ├── manage.py
+│   ├── requirements.txt       Django, WhiteNoise, gunicorn
+│   ├── config/                settings (all from .env), urls, wsgi, .env reader
+│   └── talent/                the app
+│       ├── views.py           /health, /preview, POST /mcp (key, rate limit, header checks)
+│       ├── mcp.py             MCP protocol: initialize, tools, resources, JSON-RPC
+│       ├── schema.py          tool-argument checking
+│       ├── find.py            find_experts: role resolution, scoring, ranking
+│       ├── search.py, text.py, infer.py   role search, skill/time-zone/industry reading
+│       ├── brief.py           build_role_brief
+│       ├── enquiry.py, mailer.py, guards.py   submit_hiring_enquiry, email, sensitive-data checks
+│       ├── bench.py           Bench Pool fetch, mapping, background refresh
+│       ├── csv_import.py      CSV import
+│       ├── pool.py            profiles served to buyers, imports
+│       ├── models.py, admin.py   Expert, Enquiry, AuditEvent, SyncState; read-only admin
+│       ├── ratelimit.py, audit.py
+│       ├── data/              catalogue, process text, samples, tool definitions, instructions
+│       ├── ui/studio.html     built in-chat card (generated from ui/)
+│       ├── management/commands/   sync_bench, import_experts, test_email
+│       └── tests/             59 tests
+├── ui/                        React in-chat card (MCP App), built with Vite into one file
+├── plugin/                    Claude plugin: manifest, server reference, 3 skills
+├── deploy/                    IT setup guide and .env template for a permanent server
+└── docs/                      project guide (architecture and internals) and PoC report (PDF)
 ```
 
 ## Where profiles come from
@@ -115,30 +129,28 @@ Talent-Poc/
 
 Set `BP_API_KEY`. The server then:
 
-- loads every record at start-up and every `BENCH_REFRESH_MINUTES` (default 30), logging counts only;
+- refreshes the copy when it is older than `BENCH_REFRESH_MINUTES` (default 30). One worker reloads it in the background, logging counts only;
 - **shows** people whose status is *Bench*. Full bench hours show as *Available now*, fewer as *Available now, part-time*. People assigned to clients are hidden unless `BENCH_INCLUDE_ASSIGNED=true`;
 - **copies** specialisms, skills, years of experience, shift hours (turned into UK / US / Australia overlap), a short summary of the job profile, plus the **name, work email, employee ID and photo**. Photos are accepted only from VE's photo store;
 - **leaves out** manager, department, video and hours data. A summary is dropped if it names a person or contains contact details;
 - keeps the last good copy if the API fails or returns nobody.
 
 ```bash
-npm run sync-bench check   # report only, changes nothing
-npm run sync-bench         # refresh now
+python manage.py sync_bench check   # report only, changes nothing
+python manage.py sync_bench         # refresh now
 ```
 
 ### CSV import (optional)
 
-To add people from another system, start from `server/templates/experts-template.csv`, or keep your own headings: *Designation*, *Experience*, *Skill Set* and *Notice Period* are recognised.
+To add people from another system, use a CSV with headings such as *Emp ID*, *Designation*, *Experience*, *Skill Set*, *Notice Period* and *Consent* (or `source_id`, `role_title`, `years_experience`, `skills`, `published`).
 
 ```bash
-npm run import path/to/experts.csv check   # validate only
-npm run import path/to/experts.csv         # load
-npm run import path/to/experts.csv sync    # load, and hide people no longer in the file
+python manage.py import_experts path/to/experts.csv check   # validate only
+python manage.py import_experts path/to/experts.csv         # load
+python manage.py import_experts path/to/experts.csv sync    # load, and hide people no longer in the file
 ```
 
-Required columns: `source_id`, `role_title`, `years_experience`, `skills` (separated by `;` or `,`), and `published` (`yes` only for people who agreed to be listed). The importer skips rows containing emails, phone numbers or links. Bench and CSV profiles live side by side, and neither sync touches the other's rows.
-
-> Options are plain words (`check`, `sync`) rather than `--check`, because PowerShell drops `--` options passed through `npm run`.
+`published` must be `yes` only for people who agreed to be listed. Name, email and phone columns are never stored, and rows containing emails, phone numbers or links are skipped. Bench and CSV profiles live side by side, and neither sync touches the other's rows.
 
 ### Sample profiles
 
@@ -175,7 +187,7 @@ Anything the buyer didn't mention counts half. Right-role profiles come first. P
 - rejects card numbers, government IDs (SSN, NI, Aadhaar, PAN), passwords, keys and patient details. The error names the category but never repeats the value;
 - rejects disposable email addresses, flags personal ones, and rejects briefs that are too short or stuffed with links;
 - returns the first reference for a repeat send within 24 hours instead of creating a second lead;
-- applies rate limits per IP and per buyer email;
+- applies rate limits per IP and per buyer email, shared by all worker processes;
 - tags each enquiry with its platform (`?src=claude` / `?src=chatgpt`);
 - writes an audit log of tool, source, outcome and a **hashed** email. It never stores names or brief text in the audit log.
 
@@ -191,17 +203,17 @@ Anything the buyer didn't mention counts half. Right-role profiles come first. P
 
 **Preview in a browser:** open `/preview` on the running server. Add `?auto=find,shortlist,form` or `?auto=find,brief` to click through automatically. If `ACCESS_KEY` is set, add `&key=…`.
 
-**Change the card:** edit `ui/src`, then rebuild:
+**Change the card:** edit `ui/src`, then rebuild (needs Node.js):
 
 ```bash
 cd ui
 npm install
-npm run build      # writes server/public/studio.html; the server picks it up without a restart
+npm run build      # writes backend/talent/ui/studio.html; the server picks it up without a restart
 ```
 
-## Enquiry email
+## Enquiries and email
 
-Each enquiry is emailed to `ENQUIRY_EMAIL_TO`, with the buyer as *Reply-To*, so sales can reply directly. It is also saved to `DATA_DIR/enquiries.jsonl`.
+Each enquiry is stored in the database (readable at `/admin/` → *Enquiries*) and emailed to `ENQUIRY_EMAIL_TO`, with the buyer as *Reply-To* so sales can reply directly.
 
 ```ini
 ENQUIRY_EMAIL_TO=sales-inbox@example.com
@@ -212,37 +224,40 @@ SMTP_PASS=…
 ```
 
 ```bash
-npm run test-email   # sends one test message and explains common Microsoft 365 errors
+python manage.py test_email        # sends one test message and explains common Microsoft 365 errors
+python manage.py createsuperuser   # a sign-in for the admin pages
 ```
 
-Microsoft 365 error `5.7.139` means SMTP sign-in is disabled for the mailbox. An admin must enable **Authenticated SMTP** for it, or use a relay connector with `SMTP_AUTH=none`. Until email is configured, enquiries are saved locally and the card says *Test mode*.
+Microsoft 365 error `5.7.139` means SMTP sign-in is disabled for the mailbox. An admin must enable **Authenticated SMTP** for it, or use a relay connector with `SMTP_AUTH=none`. Until email is configured, enquiries are still stored and the card says *Test mode*.
 
 ## Configuration
 
-Settings come from environment variables, or from a `.env` file in the repo root (`Talent-Poc/.env`) or in `server/.env`. Real environment variables win. See [`deploy/env.example`](deploy/env.example) for a fully commented template.
+Settings come from environment variables, or from a `.env` file in the repo root (`Talent-Poc/.env`) or in `backend/.env`. Real environment variables win. Relative paths are taken from `backend/`. See [`deploy/env.example`](deploy/env.example) for a fully commented template.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `PORT` / `HOST` | `3000` / `127.0.0.1` | Listen address |
-| `ALLOWED_HOSTS` | — | Public hostname(s) to accept, comma-separated. Required behind a proxy or custom domain |
-| `TRUST_PROXY` | `false` | `true` behind nginx or a load balancer, so rate limits see the real client IP |
+| `ALLOWED_HOSTS` | — | Public hostname(s), comma-separated. `localhost` and `127.0.0.1` are always allowed |
+| `TRUST_PROXY` | `false` | `true` behind nginx or a load balancer: real client IP for rate limits, HTTPS from `X-Forwarded-Proto` |
 | `ACCESS_KEY` | — | When set, `/mcp` answers only URLs ending in `key=<this>`. **Always set it on a public server** |
-| `DATA_DIR` | `./data` | `talent.db`, `enquiries.jsonl`, `audit.jsonl` |
-| `TALENT_DB` | `DATA_DIR/talent.db` | Profile database file |
+| `DJANGO_SECRET_KEY` | made on first start | Django's secret, kept in `DATA_DIR/.django-secret-key` if not set |
+| `DJANGO_DEBUG` | `false` | Never `true` on a public server |
+| `DATA_DIR` | `backend/data` | SQLite database and secret key |
+| `TALENT_DB` | `DATA_DIR/talent.sqlite3` | Database file |
 | `SERVE_SAMPLES` | `true` | `false` in production |
 | `BP_API_KEY` | — | Turns on the Bench Pool sync |
 | `BENCH_POOL_API_URL` | VE's endpoint | |
-| `BENCH_REFRESH_MINUTES` | `30` | `0` loads once at start |
+| `BENCH_REFRESH_MINUTES` | `30` | `0` loads once only |
 | `BENCH_INCLUDE_ASSIGNED` | `false` | Also show staff assigned to clients |
 | `BENCH_PHOTO_ORIGIN` | VE's S3 store | The only origin photos are shown from |
 | `TRIAL_URL` | VE trial setup page | Target of the **Start a trial** button |
 | `ENQUIRY_EMAIL_TO` | — | Inbox(es) for enquiries, comma-separated |
-| `SMTP_HOST` / `SMTP_PORT` | — / `587` | Mail server |
+| `SMTP_HOST` / `SMTP_PORT` | — / `587` | Mail server (465 uses SSL, others STARTTLS) |
 | `SMTP_USER` / `SMTP_PASS` | — | Sending mailbox. Email turns on when these, `SMTP_HOST` and `ENQUIRY_EMAIL_TO` are set |
 | `SMTP_FROM` | `SMTP_USER` | Sender address |
 | `SMTP_AUTH` | — | `none` for a relay that needs no sign-in |
 | `RATE_RPM` / `RATE_ENQ_IP_HOUR` / `RATE_ENQ_EMAIL_DAY` | `120` / `5` / `3` | Rate limits |
-| `AUDIT_LOG` | `true` | Write `audit.jsonl` |
+| `AUDIT_LOG` | `true` | Record each tool call |
+| `ADMIN_URL` | `admin/` | Where the admin pages live; empty turns them off |
 
 ## Connect it to Claude or ChatGPT
 
@@ -256,9 +271,9 @@ https://<your-host>/mcp?src=claude&key=<ACCESS_KEY>
 
 **ChatGPT:** add a custom connector in developer mode, with `?src=chatgpt` instead of `?src=claude`.
 
-**Claude Code:** the repo's `.mcp.json` registers `http://127.0.0.1:3000/mcp?src=claude` for local development.
+**Claude Code:** the repo's `.mcp.json` registers `http://127.0.0.1:3000/mcp?src=claude` for local development (`runserver 127.0.0.1:3000`).
 
-**MCP Inspector:** `npm run inspect`, choose *Streamable HTTP*, and enter the local URL.
+**MCP Inspector:** `npx @modelcontextprotocol/inspector`, choose *Streamable HTTP*, and enter the local URL.
 
 ### Temporary public demo (no server needed)
 
@@ -266,8 +281,8 @@ Claude.ai needs a public HTTPS address. A Cloudflare quick tunnel gives you one 
 
 ```bash
 # terminal 1: always set an access key on a public link
-cd server
-ACCESS_KEY=$(openssl rand -hex 16) PORT=3100 TRUST_PROXY=true npm run dev
+cd backend
+ACCESS_KEY=$(openssl rand -hex 16) TRUST_PROXY=true python manage.py runserver 127.0.0.1:3100
 
 # terminal 2: cloudflared from Cloudflare's GitHub releases, saved in tools/ (git-ignored)
 tools/cloudflared tunnel --url http://127.0.0.1:3100 --http-host-header localhost
@@ -279,48 +294,42 @@ Use the printed `https://<random-words>.trycloudflare.com/mcp?src=claude&key=…
 
 [`deploy/IT-SETUP.md`](deploy/IT-SETUP.md) is a complete runbook for a permanent install. In summary:
 
-1. A Linux VM with Node 22.13+, and a dedicated `vemcp` service user under `/opt/ve-mcp`.
-2. `npm ci && npm run build && npm test` in `server/`.
-3. `/opt/ve-mcp/.env` from [`deploy/env.example`](deploy/env.example), mode `600`.
-4. A hardened **systemd** unit (`ProtectSystem=strict`, writes only to `DATA_DIR`).
-5. **nginx** + TLS in front, with an access-log format that never records the `?key=` query string.
+1. A Linux VM with Python 3.10+, and a dedicated `vemcp` service user under `/opt/ve-mcp`, with a virtual environment.
+2. `/opt/ve-mcp/.env` from [`deploy/env.example`](deploy/env.example), mode `600`.
+3. `migrate`, `collectstatic`, `test talent`, `sync_bench`.
+4. **gunicorn** under a hardened **systemd** unit (`ProtectSystem=strict`, writes only to `DATA_DIR`), with an access log that never records the `?key=` query string.
+5. **nginx** + TLS in front, also logging without query strings; `/admin/` limited to office IPs.
 6. Checks from outside: `/health` → 200, `/mcp` without the key → 403, with the key → 200.
 
-To build a deployable package (no secrets, data or `node_modules`):
+To build a deployable package (no secrets, data, virtual environment or caches), run from the repo root:
 
 ```bash
-cd server && npm run build && cd ..
 tar -czf deploy/ve-mcp.tar.gz -C deploy IT-SETUP.md env.example \
-    -C . --exclude='server/data' --exclude='server/data-*' --exclude='server/node_modules' \
-    server/package.json server/package-lock.json server/tsconfig.json \
-    server/dist server/public server/src server/scripts server/templates
+    -C .. --exclude='backend/.venv' --exclude='backend/data' --exclude='backend/data-*' \
+    --exclude='backend/staticfiles' --exclude='__pycache__' --exclude='*.pyc' backend
 ```
 
 ## Security and privacy
 
 - **Access key.** With `ACCESS_KEY` set, every `/mcp` request must carry `?key=`. The key is compared in constant time; wrong or missing keys get `403`. Treat the connector URL like a password.
-- **Host check.** DNS-rebinding protection accepts only `localhost` or the hosts in `ALLOWED_HOSTS`.
+- **Host check.** Django rejects any `Host` header not in `ALLOWED_HOSTS` (DNS-rebinding protection).
 - **Personal data shown to buyers.** Bench cards show staff name, work email, employee ID and photo. **Legal and HR must approve this before a public launch**, and sales should agree to buyers contacting staff directly.
 - **No pricing.** The assistant is told never to quote prices, rates, discounts or trial terms. It points to the trial page instead. A test checks the tool output for this.
-- **Secrets** live only in `.env`, which is git-ignored, along with `data/`, `tools/` and build output. The server never logs keys, and logs only counts from the Bench Pool.
-- **Stored data.** `enquiries.jsonl` holds the buyer's name, email and message. `audit.jsonl` holds hashed emails only.
+- **Secrets** live only in `.env`, which is git-ignored, along with `data/`, `.venv/`, `tools/` and build output. The server never logs keys, and logs only counts from the Bench Pool.
+- **Stored data.** The enquiries table holds the buyer's name, email and message. The audit log holds hashed emails only. The admin pages are read-only and need a Django sign-in.
 
 ## Development
 
 ```bash
-cd server
-npm run dev          # watch mode
-npm test             # node:test, 50 tests: search, bench mapping, import, tools, card, HTTP, key, email, .env
-npm run typecheck
-npm run build        # compiles to dist/
-npm start            # runs dist/
-npm run demo         # scripted buyer journey against the running server
-npm run demo -- "senior java developer, US hours"
+cd backend
+python manage.py runserver 127.0.0.1:3000   # reloads on code changes
+python manage.py test talent                # 59 tests: search, bench mapping, import, tools, card, HTTP, key, email, .env
+python manage.py check
 ```
 
-The tests use local fakes (an in-process SMTP server, mocked Bench Pool responses), so they need no network or secrets.
+The tests use fakes (a local HTTP server for the Bench Pool, Django's in-memory mail outbox), so they need no network or secrets.
 
-**Stack:** TypeScript · `@modelcontextprotocol/sdk` (stateless Streamable HTTP) · `@modelcontextprotocol/ext-apps` · Express 5 · Zod 4 · `node:sqlite` · Nodemailer · React + Vite (single-file build).
+**Stack:** Python · Django 5.2 · SQLite (WAL) · WhiteNoise · gunicorn · MCP stateless Streamable HTTP (JSON responses), implemented in `talent/mcp.py` · React + Vite single-file card with `@modelcontextprotocol/ext-apps`.
 
 ## Status and roadmap
 
@@ -329,19 +338,19 @@ This is a **proof of concept**.
 | Item | Status |
 |---|---|
 | Bench Pool sync, search, card, trial button | ✅ Working |
-| Enquiry email | ✅ Built; needs a mailbox with SMTP enabled |
+| Enquiry storage and email | ✅ Built; email needs a mailbox with SMTP enabled |
+| Shared rate limits and duplicate detection | ✅ In the database, shared by all workers |
 | Permanent hosting | 📋 Runbook ready ([`deploy/IT-SETUP.md`](deploy/IT-SETUP.md)) |
-| Role catalogue (`server/src/data/catalogue.ts`) | ✏️ Draft, 15 roles; recruiting to approve |
-| Process, engagement and NDA wording (`server/src/data/process.ts`) | ✏️ Draft; sales and legal to approve |
-| CRM delivery | ⏳ Not built; enquiries go to email and `enquiries.jsonl`. Replace `deliver()` in `server/src/lib/enquiry.ts` |
-| Rate-limit and duplicate state | ⚠️ In memory, per instance. Use a shared store (e.g. Redis) before running several instances |
+| Role catalogue (`backend/talent/data/catalogue.json`) | ✏️ Draft, 15 roles; recruiting to approve |
+| Process, engagement and NDA wording (`backend/talent/data/process.json`) | ✏️ Draft; sales and legal to approve |
+| CRM delivery | ⏳ Not built; enquiries go to email and the database. Add it in `submit_enquiry()` in `backend/talent/enquiry.py` |
 | ChatGPT app package and domain verification | ⏳ Not built |
 | Plugin privacy policy and support links | ⏳ Legal and marketing |
 
 ### Notes on the implementation guide
 
 - **Profiles first.** The guide defers real profiles to phase 2. This PoC shows bench profiles behind a private access key, because the goal is an Upwork-style search.
-- **Protocol version.** The guide targets the 2026-07-28 stateless spec. SDK 1.32.3 negotiates up to 2025-11-25. The server is already stateless (a new server per request, no sessions), so moving up should only need an SDK upgrade.
+- **Protocol version.** The guide targets the 2026-07-28 stateless spec. The server negotiates versions up to 2025-11-25 and is already stateless (no sessions), so adding the newer version is a one-line change in `talent/mcp.py` once hosts support it.
 - **ChatGPT listing.** It must not mention pricing, discounts or free trials.
 
 ---
