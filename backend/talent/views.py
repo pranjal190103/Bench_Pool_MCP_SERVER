@@ -16,7 +16,7 @@ from .pool import get_pool
 from .ratelimit import RateLimiter
 from .ui import ui_html
 
-KNOWN_SOURCES = {"claude", "chatgpt", "preview"}
+KNOWN_SOURCES = {"claude", "chatgpt", "gemini", "preview"}
 
 
 def client_ip(request: HttpRequest) -> str:

@@ -27,7 +27,7 @@ One remote [MCP](https://modelcontextprotocol.io) server, built with **Django**,
 - [The in-chat card](#the-in-chat-card)
 - [Enquiries and email](#enquiries-and-email)
 - [Configuration](#configuration)
-- [Connect it to Claude or ChatGPT](#connect-it-to-claude-or-chatgpt)
+- [Connect it to Claude, ChatGPT or Gemini](#connect-it-to-claude-chatgpt-or-gemini)
 - [Deploy to a server](#deploy-to-a-server)
 - [Security and privacy](#security-and-privacy)
 - [Development](#development)
@@ -64,7 +64,7 @@ flowchart LR
 - **Job-brief writer.** Turns a vague need into a structured brief, and marks which fields were provided, inferred or suggested.
 - **Guard-rails enforced on the server,** so the assistant can't skip them: consent, sensitive-data blocking, rate limits, duplicate suppression and an access key.
 - **Django admin** for sales and staff: read enquiries, profiles, the audit log and sync status.
-- **One server, two assistants.** Works in Claude and ChatGPT. Enquiries are tagged with the platform they came from.
+- **One server, several assistants.** Works in Claude and ChatGPT, and in the Gemini CLI. Enquiries are tagged with the platform they came from.
 
 ## Quick start
 
@@ -188,7 +188,7 @@ Anything the buyer didn't mention counts half. Right-role profiles come first. P
 - rejects disposable email addresses, flags personal ones, and rejects briefs that are too short or stuffed with links;
 - returns the first reference for a repeat send within 24 hours instead of creating a second lead;
 - applies rate limits per IP and per buyer email, shared by all worker processes;
-- tags each enquiry with its platform (`?src=claude` / `?src=chatgpt`);
+- tags each enquiry with its platform (`?src=claude` / `chatgpt` / `gemini`);
 - writes an audit log of tool, source, outcome and a **hashed** email. It never stores names or brief text in the audit log.
 
 ## The in-chat card
@@ -259,17 +259,38 @@ Settings come from environment variables, or from a `.env` file in the repo root
 | `AUDIT_LOG` | `true` | Record each tool call |
 | `ADMIN_URL` | `admin/` | Where the admin pages live; empty turns them off |
 
-## Connect it to Claude or ChatGPT
+## Connect it to Claude, ChatGPT or Gemini
 
-The connector URL is:
+One server and one key serve every assistant. Only the `src` tag changes; it labels enquiries and the audit log with the platform:
 
 ```
-https://<your-host>/mcp?src=claude&key=<ACCESS_KEY>
+https://<your-host>/mcp?src=<claude|chatgpt|gemini>&key=<ACCESS_KEY>
 ```
 
-**Claude.ai:** Settings → Connectors → **Add custom connector**. Name it *Virtual Employee*, paste the URL and choose **No sign-in**. In a new chat, turn it on under **+ → Connectors** and ask *"I need a Python developer"*.
+| Assistant | Status | Card |
+|---|---|---|
+| Claude.ai | ✅ Tested | Yes |
+| ChatGPT (Business, Enterprise, Edu) | 🧪 Supported by the server, not yet tested in a workspace | Yes: ChatGPT implements the same MCP Apps standard |
+| Gemini CLI | 🧪 Supported by the server, not yet tested | No, text results |
+| Gemini app | ❌ Not supported yet: needs OAuth sign-in; US personal accounts only | — |
 
-**ChatGPT:** add a custom connector in developer mode, with `?src=chatgpt` instead of `?src=claude`.
+**Claude.ai:** Settings → Connectors → **Add custom connector**. Name it *Virtual Employee*, paste the URL with `?src=claude` and choose **No sign-in**. In a new chat, turn it on under **+ → Connectors** and ask *"I need a Python developer"*.
+
+**ChatGPT:** on the web, **Plugins → + → Add custom MCP server**. Paste the URL with `?src=chatgpt`, choose no authentication, tick the risk warning and click **Create as a plugin**. In a new chat, type **@** and pick it. It needs a Business, Enterprise or Edu workspace; on Business only an admin or owner can add it. It isn't available in the mobile app.
+
+**Gemini CLI:** add the server to `~/.gemini/settings.json`:
+
+```json
+{
+  "mcpServers": {
+    "ve-bench": { "httpUrl": "https://<your-host>/mcp?src=gemini&key=<ACCESS_KEY>" }
+  }
+}
+```
+
+**Gemini app:** Google allows custom MCP apps only for personal accounts in the US (18+), and documents OAuth sign-in for them. The server would need OAuth instead of the key in the link (see the roadmap).
+
+Step-by-step instructions for each assistant are in [`deploy/IT-SETUP.md`](deploy/IT-SETUP.md), step 10.
 
 **Claude Code:** the repo's `.mcp.json` registers `http://127.0.0.1:3000/mcp?src=claude` for local development (`runserver 127.0.0.1:3000`).
 
@@ -277,7 +298,7 @@ https://<your-host>/mcp?src=claude&key=<ACCESS_KEY>
 
 ### Temporary public demo (no server needed)
 
-Claude.ai needs a public HTTPS address. A Cloudflare quick tunnel gives you one without an account:
+Claude.ai and ChatGPT need a public HTTPS address. A Cloudflare quick tunnel gives you one without an account:
 
 ```bash
 # terminal 1: always set an access key on a public link
@@ -344,7 +365,10 @@ This is a **proof of concept**.
 | Role catalogue (`backend/talent/data/catalogue.json`) | ✏️ Draft, 15 roles; recruiting to approve |
 | Process, engagement and NDA wording (`backend/talent/data/process.json`) | ✏️ Draft; sales and legal to approve |
 | CRM delivery | ⏳ Not built; enquiries go to email and the database. Add it in `submit_enquiry()` in `backend/talent/enquiry.py` |
-| ChatGPT app package and domain verification | ⏳ Not built |
+| ChatGPT as a custom MCP server (Business, Enterprise, Edu) | 🧪 Supported by the server; to be tested in a workspace |
+| ChatGPT public plugin listing and domain verification | ⏳ Not built |
+| Gemini CLI | 🧪 Supported by the server; text results only |
+| Gemini app (needs OAuth sign-in) | ⏳ Not built |
 | Plugin privacy policy and support links | ⏳ Legal and marketing |
 
 ### Notes on the implementation guide

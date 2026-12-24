@@ -12,7 +12,7 @@ from django.core.mail import EmailMultiAlternatives
 
 from . import conf
 
-_PLATFORM = {"claude": "Claude", "chatgpt": "ChatGPT", "preview": "Preview page"}
+_PLATFORM = {"claude": "Claude", "chatgpt": "ChatGPT", "gemini": "Gemini", "preview": "Preview page"}
 
 
 def email_enabled() -> bool:

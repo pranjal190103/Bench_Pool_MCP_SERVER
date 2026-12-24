@@ -506,7 +506,7 @@ The plugin is optional for the demo: adding the server as a **custom connector**
 | **SQLite copy** of the bench instead of calling the API per search | Fast, works if the API is briefly down, lets CSV and bench data live together, one file to back up | Data up to 30 min old; one server (a second server would need Postgres) |
 | **Refresh triggered by requests**, claimed with a conditional update | No scheduler or cron to install; exactly one worker refreshes | The first request after a quiet spell starts the refresh (it still answers from the current copy) |
 | **Rate limits and duplicates in the database** | Shared by all workers, survive restarts | A few extra small writes per request |
-| **Access key in the query string**, not OAuth | Claude.ai custom connectors accept a plain URL with *No sign-in*; quickest safe option for a PoC | URL is the secret; move to OAuth for a public listing |
+| **Access key in the query string**, not OAuth | Claude.ai (*No sign-in*) and ChatGPT (no authentication) accept a plain URL; quickest safe option for a PoC | URL is the secret; the Gemini app and public listings need OAuth |
 | **Guard-rails in the server**, not only in prompts | The model can't skip them, and they work the same in Claude and ChatGPT | More code to maintain |
 | **Show names, emails, photos** (guide said phase 2) | The goal is an Upwork-style experience with real people | Needs legal/HR approval; can be turned off in `map_bench()` / `score()` |
 | **No prices anywhere** | Platform listing rules and VE policy; trial terms live on the trial site | Buyers must click through for pricing |
@@ -521,7 +521,8 @@ The plugin is optional for the demo: adding the server as a **custom connector**
 - **Bench skills are cut at 50 characters by the API.** The mapper trims to whole words, but some skill names stay shortened.
 - **English only.** Request parsing assumes English.
 - **Protocol version.** The server negotiates up to MCP 2025-11-25. The guide targets 2026-07-28; add it to `SUPPORTED_VERSIONS` in `mcp.py` and re-test both hosts when they support it.
-- **ChatGPT packaging** (app ZIP, domain verification) isn't built.
+- **ChatGPT public listing** (domain verification, review) isn't built. Workspaces add the server as a custom MCP server instead.
+- **Gemini app** isn't supported: Google documents OAuth sign-in for custom apps, and only for US personal accounts. The Gemini CLI works with the key link.
 
 ## 15. How to change things
 
@@ -580,7 +581,10 @@ They're on the bench with fewer than 160 bench hours a month.
 Up to `BENCH_REFRESH_MINUTES` old (default 30). `python manage.py sync_bench` refreshes immediately.
 
 **Does it work in ChatGPT?**
-The server does: use `?src=chatgpt` in a ChatGPT developer-mode connector. Publishing a ChatGPT app needs the packaging and domain verification that isn't built yet.
+Yes, in a ChatGPT Business, Enterprise or Edu workspace: **Plugins → + → Add custom MCP server**, with the link ending `?src=chatgpt&key=…`. ChatGPT implements the same MCP Apps standard as Claude, so the card appears too. A public listing needs domain verification and review, which isn't done yet. Steps: [`deploy/IT-SETUP.md`](../deploy/IT-SETUP.md), step 10.
+
+**Does it work in Gemini?**
+In the Gemini CLI, yes (text results, no card): add the `?src=gemini&key=…` link as `httpUrl` in `~/.gemini/settings.json`. The Gemini app (gemini.google.com) only accepts custom apps from US personal accounts and documents OAuth sign-in, so it needs OAuth added to the server first.
 
 **Do I need Node.js?**
 Only to change the card (`ui/`). The server is pure Python.

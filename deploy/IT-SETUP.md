@@ -5,10 +5,10 @@
 
 ## What this is
 
-A small **Django** web service that Claude.ai uses as a "custom connector". When a buyer asks Claude for, say, "a Python developer for UK hours", Claude calls this service. The service:
+A small **Django** web service that AI assistants use as a "custom connector": Claude.ai, ChatGPT and the Gemini CLI. When a buyer asks the assistant for, say, "a Python developer for UK hours", the assistant calls this service. The service:
 
 - reads VE's Bench Pool API every 30 minutes and keeps a copy in a local SQLite database;
-- returns matching bench staff (name, work email, employee ID, photo, skills) as a card inside Claude;
+- returns matching bench staff (name, work email, employee ID, photo, skills) as a card inside the chat;
 - emails buyer enquiries to the sales inbox over SMTP, and keeps them in the database (readable in Django admin).
 
 It runs under gunicorn. It needs no separate database server: everything is in one SQLite file in one folder.
@@ -19,7 +19,7 @@ It runs under gunicorn. It needs no separate database server: everything is in o
 2. A public **HTTPS** hostname for it, for example `talent-mcp.virtualemployee.com`, with a valid certificate.
 3. nginx in front of it, and the service running under systemd so it restarts by itself.
 4. A Microsoft 365 mailbox for sending enquiries, with **Authenticated SMTP** turned on (or a relay connector; see the `.env` section).
-5. Send the final connector link (step 9) back to the project owner **over a secure channel**. The link contains a secret key.
+5. Send the hostname and access key (step 9) back to the project owner **over a secure channel**. The connector links contain the key.
 
 ## Requirements
 
@@ -28,7 +28,7 @@ It runs under gunicorn. It needs no separate database server: everything is in o
 | OS | Ubuntu 22.04 / 24.04 or similar (any Linux with systemd) |
 | Size | 1 vCPU, 1 GB RAM, 1 GB disk is plenty |
 | Runtime | Python ≥ 3.10 with `venv`; Django 5.2, WhiteNoise and gunicorn are installed from `requirements.txt` |
-| Inbound | TCP 443 from the internet. Claude.ai connects from Anthropic's cloud, not from the office, so don't limit 443 to office IPs. |
+| Inbound | TCP 443 from the internet. Claude.ai and ChatGPT connect from their providers' clouds (Anthropic, OpenAI), not from the office, so don't limit 443 to office IPs. |
 | Outbound | TCP 443 to `d4u8k6edt3njs.cloudfront.net` (Bench Pool API); TCP 587 to `smtp.office365.com` (email); PyPI during install |
 | Local port | 3100 on 127.0.0.1 only; never open it in the firewall |
 
@@ -148,7 +148,7 @@ Create `/etc/systemd/system/ve-mcp.service`:
 
 ```ini
 [Unit]
-Description=VE Talent connector (Django MCP server for Claude.ai)
+Description=VE Talent connector (Django MCP server for Claude and ChatGPT)
 After=network-online.target
 Wants=network-online.target
 
@@ -270,13 +270,59 @@ A `400` means `ALLOWED_HOSTS` doesn't match the hostname. A `403` *with* the key
 
 ### 9. Hand over
 
-Send the project owner this link **over a secure channel** (not plain email or chat):
+Send the project owner the hostname and `ACCESS_KEY` **over a secure channel** (not plain email or chat). To read both on the server:
 
-```
-https://talent-mcp.example.com/mcp?src=claude&key=<ACCESS_KEY>
+```bash
+sudo grep -E '^(ALLOWED_HOSTS|ACCESS_KEY)=' /opt/ve-mcp/.env
 ```
 
-It is added in Claude.ai under Settings → Connectors → Add custom connector, with **No sign-in**.
+One server and one key serve every assistant. Only the `src` tag changes; it records which assistant each enquiry came from:
+
+| Assistant | Connector link |
+|---|---|
+| Claude | `https://talent-mcp.example.com/mcp?src=claude&key=<ACCESS_KEY>` |
+| ChatGPT | `https://talent-mcp.example.com/mcp?src=chatgpt&key=<ACCESS_KEY>` |
+| Gemini CLI | `https://talent-mcp.example.com/mcp?src=gemini&key=<ACCESS_KEY>` |
+
+### 10. Connect the assistants
+
+Done by the project owner, or for ChatGPT by the workspace admin. First open `https://talent-mcp.example.com/preview?key=<ACCESS_KEY>` in a browser: the search page should load. Always paste the `/mcp?…` link into the assistant, never the `/preview` one.
+
+#### Claude.ai
+
+1. **Settings → Connectors → Add custom connector**.
+2. Name: `Virtual Employee Bench Pool`. URL: the Claude link. Choose **No sign-in**.
+3. In a new chat, turn it on under **+ → Connectors** and ask *"I need a Python developer"*.
+
+#### ChatGPT
+
+Needs a ChatGPT **Business, Enterprise or Edu** workspace, on the web (not the mobile app). On Business only an admin or owner can add it. On Enterprise and Edu an admin can also give a member the **Create plugins with MCPs** permission.
+
+1. Go to chatgpt.com → **Plugins**.
+2. Click **+** → **Add custom MCP server**.
+3. Name: `Virtual Employee Bench Pool`. Under **Connection**, paste the ChatGPT link.
+4. Authentication: choose no authentication (the key is already in the link).
+5. Tick **I understand and want to continue**, then click **Create as a plugin**. It should list 6 tools.
+6. Start a new chat, type **@**, choose the plugin and ask *"I need a Python developer"*.
+7. An admin or owner can then publish it for the whole workspace.
+
+ChatGPT may ask for confirmation before the résumé-request tool sends an enquiry. OpenAI has renamed these menus several times; if they differ, follow OpenAI's help article *Connecting custom MCP servers in ChatGPT*.
+
+#### Gemini
+
+- **Gemini app (gemini.google.com): not supported yet.** Google allows custom apps only for personal Google accounts of users aged 18+ in the US (not work accounts), and documents OAuth sign-in for them. This server uses a key in the link instead, so supporting it needs OAuth added to the server.
+- **Gemini Enterprise:** no documented way to add a custom MCP server was found (December 2026).
+- **Gemini CLI** (for developers and testing; text results, no card). Add this to `~/.gemini/settings.json`, then run `gemini`. `/mcp` lists the server and its tools.
+
+```json
+{
+  "mcpServers": {
+    "ve-bench": {
+      "httpUrl": "https://talent-mcp.example.com/mcp?src=gemini&key=<ACCESS_KEY>"
+    }
+  }
+}
+```
 
 ## Running it
 
