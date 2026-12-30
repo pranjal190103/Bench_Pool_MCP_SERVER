@@ -131,7 +131,7 @@ Set `BP_API_KEY`. The server then:
 
 - refreshes the copy when it is older than `BENCH_REFRESH_MINUTES` (default 30). One worker reloads it in the background, logging counts only;
 - **shows** people whose status is *Bench*. Full bench hours show as *Available now*, fewer as *Available now, part-time*. People assigned to clients are hidden unless `BENCH_INCLUDE_ASSIGNED=true`;
-- **copies** specialisms, skills, years of experience, shift hours (turned into UK / US / Australia overlap, or "India daytime" when the shift covers none of them), a short summary of the job profile, plus the **name, work email, employee ID and photo**. Photos are accepted only from VE's photo store;
+- **copies** specialisms, skills, years of experience, shift hours (shown on the card as the real shift, e.g. *Shift 12:00–21:00 IST*, and turned into UK / US / Australia overlap for ranking), a short summary of the job profile, plus the **name, work email, employee ID and photo**. Photos are accepted only from VE's photo store;
 - **leaves out** manager, department, video and hours data. A summary is dropped if it names a person or contains contact details;
 - keeps the last good copy if the API fails or returns nobody.
 
@@ -174,7 +174,7 @@ python manage.py import_experts path/to/experts.csv sync    # load, and hide peo
 | Role | 35 | Exact title (including other specialisms) 100%, same job family 75%, "has the skills for a job nobody holds" 70% |
 | Skills | 35 | Matches skills inside longer phrases and titles |
 | Seniority | 15 | Junior / mid / senior, from years of experience |
-| Working hours | 10 | IST shift overlap of 4+ hours with 9–5 local time (UK, US Eastern/Pacific, Australia) |
+| Working hours | 10 | IST shift overlap of 4+ hours with 9–5 local time (UK, US Eastern/Pacific, Australia). The reason or gap names the shift, e.g. *Shift 08:00–17:00 IST overlaps US Eastern hours by less than 4 hours* |
 | Industry | 5 | |
 
 Anything the buyer didn't mention counts half. Right-role profiles come first. People in other roles appear only if they have most of the requested skills, and the card says so.

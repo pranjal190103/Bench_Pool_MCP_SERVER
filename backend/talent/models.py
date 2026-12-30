@@ -20,6 +20,8 @@ class Expert(models.Model):
     skills = models.JSONField(default=list)
     industries = models.JSONField(default=list, blank=True)
     timezones = models.JSONField(default=list, blank=True)
+    # Bench Pool shift in India time as shown on the card, e.g. "12:00–21:00 IST". Empty for CSV profiles.
+    shift = models.CharField(max_length=40, null=True, blank=True)
     availability = models.CharField(max_length=20, null=True, blank=True)
     highlights = models.JSONField(default=list, blank=True)
     # Bench Pool only, shown on the card as VE asked.

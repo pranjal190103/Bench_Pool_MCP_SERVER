@@ -36,6 +36,8 @@ export interface ExpertMatch {
   years_experience: number | null;
   availability: string;
   timezones: string[];
+  /** Bench shift in India time, e.g. "12:00–21:00 IST". Shown instead of the regions when present. */
+  shift?: string | null;
   industries: string[];
   skills: string[];
   fit_score: number;

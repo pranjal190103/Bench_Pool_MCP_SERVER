@@ -89,28 +89,30 @@ _GENERIC = re.compile(r"\b(tools?|platforms?|proficiency|software)\b", re.I)
 # Overlap of a shift in India time with 9:00 to 17:00 in each client region, in winter time.
 # Four hours in common counts as working that region's hours.
 _REGIONS = [("UK", 14.5), ("US Eastern", 19.5), ("US Pacific", 22.5), ("Australia", 3.5)]
-# A shift that misses every client region but covers India's own office hours, e.g. 08:00 to 17:00.
-# Without this label the card would wrongly say the person's hours aren't listed.
-_INDIA_DAY = ("India daytime", 9.0)
+_TIME = re.compile(r"(\d{1,2}):(\d{2})")
+
+
+def _hours(t: str | None) -> float:
+    m = _TIME.match(t or "")
+    return int(m.group(1)) + int(m.group(2)) / 60 if m and int(m.group(1)) < 24 and int(m.group(2)) < 60 else math.nan
 
 
 def shift_regions(start_text: str | None, end_text: str | None) -> list[str]:
-    def hours(t):
-        m = re.match(r"(\d{1,2}):(\d{2})", t or "")
-        return int(m.group(1)) + int(m.group(2)) / 60 if m else math.nan
-
-    def overlaps(region_start: float) -> bool:
-        return any(min(end, region_start + shift + 8) - max(start, region_start + shift) >= 4 for shift in (-24, 0, 24))
-
-    start, end = hours(start_text), hours(end_text)
+    """Client regions the shift overlaps. Used for ranking; the card shows shift_label instead."""
+    start, end = _hours(start_text), _hours(end_text)
     if math.isnan(start) or math.isnan(end):
         return []
     if end <= start:
         end += 24
-    regions = [name for name, s in _REGIONS if overlaps(s)]
-    if not regions and overlaps(_INDIA_DAY[1]):
-        regions = [_INDIA_DAY[0]]
-    return regions
+    return [name for name, s in _REGIONS if any(min(end, s + shift + 8) - max(start, s + shift) >= 4 for shift in (-24, 0, 24))]
+
+
+def shift_label(start_text: str | None, end_text: str | None) -> str | None:
+    """The shift as the buyer sees it, e.g. "12:00–21:00 IST". None when either time is missing or unreadable."""
+    if math.isnan(_hours(start_text)) or math.isnan(_hours(end_text)):
+        return None
+    hhmm = lambda t: "{:02d}:{}".format(int(_TIME.match(t).group(1)), _TIME.match(t).group(2))
+    return f"{hhmm(start_text)}–{hhmm(end_text)} IST"
 
 
 def _highlight(r: dict, person: set[str]) -> list[str]:
@@ -232,6 +234,7 @@ def map_bench(records: list[dict], include_assigned: bool = False) -> BenchMappe
                 skills=skills,
                 industries=[],
                 timezone_overlap=shift_regions(r.get("shift_from"), r.get("shift_to")),
+                shift=shift_label(r.get("shift_from"), r.get("shift_to")),
                 availability=availability,
                 highlights=_highlight(r, person),
                 name=name or None,

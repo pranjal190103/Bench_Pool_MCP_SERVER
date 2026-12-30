@@ -496,7 +496,7 @@ function ExpertsPanel({
                   <span>{m.role_title}</span>
                   {m.years_experience !== null && <span>{m.years_experience} yrs</span>}
                   <span className={m.availability.startsWith("Available now") ? "ok" : ""}>{m.availability}</span>
-                  {m.timezones.length > 0 && <span>{m.timezones.join(", ")} hours</span>}
+                  {m.shift ? <span>Shift {m.shift}</span> : m.timezones.length > 0 && <span>{m.timezones.join(", ")} hours</span>}
                 </div>
                 <div className="chips small">
                   {m.skills_matched.map((s) => <span key={s} className="chip chip-ok"><I.Check />{s}</span>)}

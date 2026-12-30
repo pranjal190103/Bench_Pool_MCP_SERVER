@@ -193,13 +193,16 @@ def score(p: Profile, c: dict, target: RoleTarget | None, role: float) -> dict:
     if c["timezone"]:
         tz = c["timezone"]
         # "US" on its own accepts any US zone.
+        # Bench profiles name their actual shift; CSV and sample profiles only have regions.
         if any(t == tz or t.startswith(tz + " ") for t in p.timezone_overlap):
             points += WEIGHTS["timezone"]
-            reasons.append(f"Already works hours that overlap with {tz}")
+            reasons.append(f"Shift {p.shift} overlaps {tz} hours" if p.shift else f"Already works hours that overlap with {tz}")
+        elif p.shift:
+            gaps.append(f"Shift {p.shift} overlaps {tz} hours by less than 4 hours")
         elif p.timezone_overlap:
             gaps.append(f"Has not yet worked {tz} hours (currently {', '.join(p.timezone_overlap)})")
         else:
-            gaps.append(f"Working hours not listed; check the {tz} overlap")
+            gaps.append(f"Shift timing not listed; check the {tz} overlap")
     else:
         points += WEIGHTS["timezone"] / 2
 
@@ -218,6 +221,7 @@ def score(p: Profile, c: dict, target: RoleTarget | None, role: float) -> dict:
         "years_experience": p.years_experience,
         "availability": AVAILABILITY_LABEL[p.availability] if p.availability else "Availability on request",
         "timezones": p.timezone_overlap,
+        "shift": p.shift,
         "industries": p.industries,
         "skills": p.skills[:12],
         "fit_score": fit_score,

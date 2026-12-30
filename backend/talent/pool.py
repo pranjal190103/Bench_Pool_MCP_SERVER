@@ -37,6 +37,7 @@ class Profile:
     email: str | None = None
     employee_id: str | None = None
     photo_url: str | None = None
+    shift: str | None = None
 
 
 @dataclass
@@ -58,6 +59,7 @@ class ImportProfile:
     email: str | None = None
     employee_id: str | None = None
     photo_url: str | None = None
+    shift: str | None = None
     published: bool | None = None
 
 
@@ -101,7 +103,7 @@ def get_pool() -> Pool:
                 id=e.public_id, role_title=e.role_title, role_id=e.role_id, headline=e.headline,
                 years_experience=_years(e.years_experience), skills=e.skills, industries=e.industries,
                 timezone_overlap=e.timezones, availability=e.availability, highlights=e.highlights,
-                other_titles=e.other_titles, name=e.name, email=e.email, employee_id=e.employee_id, photo_url=e.photo_url,
+                other_titles=e.other_titles, name=e.name, email=e.email, employee_id=e.employee_id, photo_url=e.photo_url, shift=e.shift,
             )
             for e in Expert.objects.filter(published=True).order_by("public_id")
         ]
@@ -155,7 +157,7 @@ def import_profiles(items: list[ImportProfile], sync: bool = False, source: str 
                 role_title=p.role_title, role_id=p.role_id, other_titles=p.other_titles, headline=p.headline,
                 years_experience=p.years_experience, skills=p.skills, industries=p.industries, timezones=p.timezone_overlap,
                 availability=p.availability, highlights=p.highlights, name=p.name, email=p.email,
-                employee_id=p.employee_id, photo_url=p.photo_url, updated_at=now,
+                employee_id=p.employee_id, photo_url=p.photo_url, shift=p.shift, updated_at=now,
             )
             if row:
                 for k, v in values.items():

@@ -5,7 +5,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from django.test import TestCase, override_settings
 
-from talent.bench import BenchError, fetch_bench, map_bench, photo_of, shift_regions
+from talent.bench import BenchError, fetch_bench, map_bench, photo_of, shift_label, shift_regions
 from talent.find import find_experts
 from talent.pool import clear_cache, get_pool, import_profiles, resolve_profiles
 
@@ -39,11 +39,30 @@ class BenchPoolTests(TestCase):
         self.assertEqual(shift_regions("12:00:00", "21:00:00"), ["UK"])
         self.assertEqual(shift_regions("19:30:00", "04:30:00"), ["US Eastern", "US Pacific"])
         self.assertEqual(shift_regions("07:00:00", "16:00:00"), ["Australia"])
-        # Daytime India shifts miss every client region but still have hours: say so, don't leave them blank.
-        self.assertEqual(shift_regions("09:00:00", "18:00:00"), ["India daytime"])
-        self.assertEqual(shift_regions("08:00:00", "17:00:00"), ["India daytime"])
-        self.assertEqual(shift_regions("12:00:00", "21:00:00"), ["UK"])  # a client region still wins
+        self.assertEqual(shift_regions("08:00:00", "17:00:00"), [])
         self.assertEqual(shift_regions(None, "18:00:00"), [])
+
+    def test_shows_the_shift_itself_in_india_time(self):
+        self.assertEqual(shift_label("12:00:00", "21:00:00"), "12:00–21:00 IST")
+        self.assertEqual(shift_label("8:00", "17:30:00"), "08:00–17:30 IST")
+        self.assertEqual(shift_label("19:30:00", "04:30:00"), "19:30–04:30 IST")
+        self.assertIsNone(shift_label(None, "18:00:00"))
+        self.assertIsNone(shift_label("", ""))
+        self.assertIsNone(shift_label("25:00:00", "18:00:00"))
+
+    def test_matches_name_the_shift_whether_or_not_it_overlaps(self):
+        m = map_bench([
+            rec(20, {"Graphic Designer": ["Photoshop", "Illustrator"]}, shift_from="08:00:00", shift_to="17:00:00"),
+            rec(21, {"Graphic Designer": ["Photoshop", "Illustrator"]}, shift_from="19:30:00", shift_to="04:30:00"),
+            rec(22, {"Graphic Designer": ["Photoshop", "Illustrator"]}, shift_from=None, shift_to=None),
+        ])
+        import_profiles(m.profiles, sync=True, source="bench")
+        found = {x["shift"]: x for x in find_experts({"request": "graphic designer", "timezone": "US Eastern"})["matches"]}
+        self.assertEqual(set(found), {"08:00–17:00 IST", "19:30–04:30 IST", None})
+        self.assertIn("Shift 19:30–04:30 IST overlaps US Eastern hours", found["19:30–04:30 IST"]["reasons"])
+        self.assertIn("Shift 08:00–17:00 IST overlaps US Eastern hours by less than 4 hours", found["08:00–17:00 IST"]["gaps"])
+        self.assertIn("Shift timing not listed; check the US Eastern overlap", found[None]["gaps"])
+        self.assertNotRegex(json.dumps(found), r"India daytime|Working hours not listed")
 
     def test_keeps_the_work_and_who_the_person_is_drops_the_manager(self):
         m = map_bench([
@@ -58,7 +77,7 @@ class BenchPoolTests(TestCase):
         one, two, three, five = m.profiles
         self.assertEqual(one.role_title, "Backend Developer", "a real job beats a tools list, even a longer one")
         self.assertEqual(one.other_titles, ["Full Stack Developer"])
-        self.assertEqual([one.availability, one.published, one.years_experience, one.timezone_overlap], ["immediate", True, 6, ["UK"]])
+        self.assertEqual([one.availability, one.published, one.years_experience, one.timezone_overlap, one.shift], ["immediate", True, 6, ["UK"], "12:00–21:00 IST"])
         self.assertEqual(one.highlights[0], "Backend developer with strong PHP and Laravel experience. Builds secure APIs. Enjoys clean code.")
         self.assertEqual([two.availability, two.published], [None, False])
         self.assertEqual([three.availability, three.skills, three.highlights], ["part_time", ["PHP"], []])
