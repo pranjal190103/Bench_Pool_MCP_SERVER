@@ -186,7 +186,7 @@ Talent-Poc/
 │       │   └── instructions.txt the instructions sent to the assistant on connect
 │       ├── ui/studio.html       built card (from ui/), served as the MCP App
 │       ├── management/commands/ sync_bench, import_experts, test_email
-│       └── tests/               59 tests
+│       └── tests/               65 tests
 ├── ui/
 │   ├── src/main.tsx             entry: HostRoot (inside chat) or PreviewRoot (browser)
 │   ├── src/Studio.tsx           the card: profiles, brief, enquiry form, sent view
@@ -379,6 +379,7 @@ Then:
 
 - `RateLimiter` keeps a sliding window of timestamps per key in Django's cache, which is the database table `ve_cache`. All gunicorn workers share it, and it survives restarts. Keys are hashed.
 - `AuditEvent` gets one row per tool call: time, tool, source, ok, duration, and for enquiries a hash of the email. It never holds names, emails or brief text. Turn it off with `AUDIT_LOG=false`.
+- **Migrations on start.** `config/wsgi.py` calls `talent/startup.py`, which applies pending migrations under a file lock in `DATA_DIR` before the first request, then queues a bench refresh so new fields fill in. A failure is logged and the server still starts. Turn it off with `AUTO_MIGRATE=false`.
 
 ### 6.9 Admin (`talent/admin.py`)
 
@@ -449,16 +450,17 @@ The plugin is optional for the demo: adding the server as a **custom connector**
 
 ## 10. Tests
 
-`python manage.py test talent` runs 59 tests with no network and no secrets. Each test runs in a transaction that is rolled back.
+`python manage.py test talent` runs 65 tests with no network and no secrets. Most run in a transaction that is rolled back; the startup-migration tests reset the schema themselves.
 
 | File | Covers |
 |---|---|
 | `test_tools.py` | The six tools and their safety hints; role lists from the catalogue; UI resource served as an MCP App with photo CSP; role search; role details; process never mentions prices; brief origins and limits; `find_experts` ranking on the samples, honesty (no invented matches), filters and argument errors; every enquiry rule, duplicate handling, profile codes and the audit log holding no personal data |
-| `test_bench.py` | Shift → region; what is kept and what is dropped (manager); employee ID and photo-origin rules; assigned people hidden unless asked; search by any specialism and by skills inside phrases; bench sync removing leavers without touching CSV rows; paging and key refusal against a local fake API |
+| `test_bench.py` | Shift → region and the IST shift label in fit notes; what is kept and what is dropped (manager); employee ID and photo-origin rules; assigned people hidden unless asked; search by any specialism and by skills inside phrases; bench sync removing leavers without touching CSV rows; paging and key refusal against a local fake API |
 | `test_import.py` | CSV parsing (quotes, multi-line cells, Excel semicolons); column mapping; personal columns not stored; contact-detail rows rejected; samples vs live; codes stable across re-imports; the `import_experts` command seen by the running app; `check` changes nothing |
 | `test_http.py` | `/health`; a full initialize → initialized → tools/list → tools/call exchange; version negotiation; batches, unknown methods, bad JSON; Accept and protocol-version headers; `/preview`; `GET /mcp` → 405; unknown host → 400; per-IP 429; access key |
 | `test_email.py` | Enquiry email through Django's test outbox, with the buyer as Reply-To and escaped HTML; a refused email still saves the enquiry and says so |
 | `test_env.py` | `.env` parsing edge cases |
+| `test_startup.py` | Migrations applied on start (and a bench refresh queued), nothing done when up to date, `AUTO_MIGRATE=false`, a failure logged without stopping the server |
 
 ## 11. Environments
 

@@ -159,6 +159,8 @@ VE = {
     "TRUST_PROXY": TRUST_PROXY,
     "SERVE_SAMPLES": env_bool("SERVE_SAMPLES", True),
     "AUDIT_LOG": env_bool("AUDIT_LOG", True),
+    # Apply pending database migrations when the web server starts, so an update is "git pull" and a restart.
+    "AUTO_MIGRATE": env_bool("AUTO_MIGRATE", True),
     "TRIAL_URL": env.get("TRIAL_URL") or "https://trials.virtualemployee.com/trial-setup",
     "UI_FILE": path_setting("UI_FILE", BASE_DIR / "talent" / "ui" / "studio.html"),
     "BENCH": {

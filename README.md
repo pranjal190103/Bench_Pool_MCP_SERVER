@@ -11,7 +11,7 @@ One remote [MCP](https://modelcontextprotocol.io) server, built with **Django**,
 ![Python](https://img.shields.io/badge/python-%E2%89%A53.10-3776AB?logo=python&logoColor=white)
 ![Django](https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-Streamable%20HTTP-000000)
-![Tests](https://img.shields.io/badge/tests-59%20passing-2ea44f)
+![Tests](https://img.shields.io/badge/tests-65%20passing-2ea44f)
 ![Status](https://img.shields.io/badge/status-proof%20of%20concept-orange)
 
 ---
@@ -78,7 +78,7 @@ python -m venv .venv
 # source .venv/bin/activate       # macOS / Linux
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py test talent       # 59 tests
+python manage.py test talent       # 65 tests
 python manage.py runserver 127.0.0.1:3000
 ```
 
@@ -116,7 +116,7 @@ Talent-Poc/
 │       ├── data/              catalogue, process text, samples, tool definitions, instructions
 │       ├── ui/studio.html     built in-chat card (generated from ui/)
 │       ├── management/commands/   sync_bench, import_experts, test_email
-│       └── tests/             59 tests
+│       └── tests/             65 tests
 ├── ui/                        React in-chat card (MCP App), built with Vite into one file
 ├── plugin/                    Claude plugin: manifest, server reference, 3 skills
 ├── deploy/                    IT setup guide and .env template for a permanent server
@@ -257,6 +257,7 @@ Settings come from environment variables, or from a `.env` file in the repo root
 | `SMTP_AUTH` | — | `none` for a relay that needs no sign-in |
 | `RATE_RPM` / `RATE_ENQ_IP_HOUR` / `RATE_ENQ_EMAIL_DAY` | `120` / `5` / `3` | Rate limits |
 | `AUDIT_LOG` | `true` | Record each tool call |
+| `AUTO_MIGRATE` | `true` | Apply pending database migrations when the server starts, so an update is `git pull` plus a restart |
 | `ADMIN_URL` | `admin/` | Where the admin pages live; empty turns them off |
 
 ## Connect it to Claude, ChatGPT or Gemini
@@ -344,7 +345,7 @@ tar -czf deploy/ve-mcp.tar.gz -C deploy IT-SETUP.md env.example \
 ```bash
 cd backend
 python manage.py runserver 127.0.0.1:3000   # reloads on code changes
-python manage.py test talent                # 59 tests: search, bench mapping, import, tools, card, HTTP, key, email, .env
+python manage.py test talent                # 65 tests: search, bench mapping, import, tools, card, HTTP, key, email, .env
 python manage.py check
 ```
 

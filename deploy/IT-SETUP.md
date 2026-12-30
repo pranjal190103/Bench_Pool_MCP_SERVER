@@ -110,6 +110,7 @@ SMTP_FROM=                      # optional; defaults to SMTP_USER
 # RATE_ENQ_IP_HOUR=5
 # RATE_ENQ_EMAIL_DAY=3
 # AUDIT_LOG=true
+# AUTO_MIGRATE=true              # apply database updates when the service starts
 # ADMIN_URL=admin/              # empty turns the admin pages off
 ```
 
@@ -337,6 +338,8 @@ ChatGPT may ask for confirmation before the résumé-request tool sends an enqui
 | Test email | `$M test_email` |
 | Read enquiries | `https://<host>/admin/` → Enquiries (sign in with the superuser) |
 | Change the access key | Edit `ACCESS_KEY`, restart, send the new link. The old link stops working at once. |
+
+**Updating:** the service applies any database migrations itself when it starts (`AUTO_MIGRATE`, on by default), so for a git checkout `git pull` followed by `systemctl restart ve-mcp` is enough. The log shows `Applying database updates: …` when it does. The steps below are for a package, and still run `migrate` by hand.
 
 **Updating to a new package:**
 
