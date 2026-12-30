@@ -298,7 +298,7 @@ Key behaviours:
 | `profile_id` | `source_id = bp:<id>` | |
 | `skills_json` {category → specialism → group → skills} | `role_title`, `other_titles`, `skills` | The specialism with the most skills is the title, ignoring generic tool lists (*tools / platforms / software / proficiency*). Falls back to `skill_category_name`. Skills are tidied (the API cuts them at 50 characters, so they're trimmed to the last whole word) and capped at 40. |
 | `total_experience_years` | `years_experience` | `None` if missing or outside 0–60 |
-| `shift_from` / `shift_to` (IST) | `timezones` | ≥ 4 hours overlap with 9:00–17:00 local: UK, US Eastern, US Pacific, Australia |
+| `shift_from` / `shift_to` (IST) | `timezones` | ≥ 4 hours overlap with 9:00–17:00 local: UK, US Eastern, US Pacific, Australia. A shift that overlaps none of them but covers India office hours (e.g. 08:00–17:00) becomes `India daytime`; only a missing shift leaves it empty ("Working hours not listed") |
 | `availability_status` + `bench_hours` | `availability`, `published` | Bench + ≥160 h → `immediate`; Bench + fewer → `part_time`; Assigned → hidden (or shown as "on request" with `BENCH_INCLUDE_ASSIGNED=true`) |
 | `job_profile` | `highlights` | First sentences, ≤ 220 characters. Dropped if it contains the person's or manager's name, or contact details |
 | `name`, `email`, `employee_id` | same | Name trimmed to 80 characters; email validated and lowercased; employee ID must look like `TK-1234` / `VE20001` |

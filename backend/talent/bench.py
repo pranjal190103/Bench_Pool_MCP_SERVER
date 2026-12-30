@@ -89,6 +89,9 @@ _GENERIC = re.compile(r"\b(tools?|platforms?|proficiency|software)\b", re.I)
 # Overlap of a shift in India time with 9:00 to 17:00 in each client region, in winter time.
 # Four hours in common counts as working that region's hours.
 _REGIONS = [("UK", 14.5), ("US Eastern", 19.5), ("US Pacific", 22.5), ("Australia", 3.5)]
+# A shift that misses every client region but covers India's own office hours, e.g. 08:00 to 17:00.
+# Without this label the card would wrongly say the person's hours aren't listed.
+_INDIA_DAY = ("India daytime", 9.0)
 
 
 def shift_regions(start_text: str | None, end_text: str | None) -> list[str]:
@@ -96,12 +99,18 @@ def shift_regions(start_text: str | None, end_text: str | None) -> list[str]:
         m = re.match(r"(\d{1,2}):(\d{2})", t or "")
         return int(m.group(1)) + int(m.group(2)) / 60 if m else math.nan
 
+    def overlaps(region_start: float) -> bool:
+        return any(min(end, region_start + shift + 8) - max(start, region_start + shift) >= 4 for shift in (-24, 0, 24))
+
     start, end = hours(start_text), hours(end_text)
     if math.isnan(start) or math.isnan(end):
         return []
     if end <= start:
         end += 24
-    return [name for name, s in _REGIONS if any(min(end, s + shift + 8) - max(start, s + shift) >= 4 for shift in (-24, 0, 24))]
+    regions = [name for name, s in _REGIONS if overlaps(s)]
+    if not regions and overlaps(_INDIA_DAY[1]):
+        regions = [_INDIA_DAY[0]]
+    return regions
 
 
 def _highlight(r: dict, person: set[str]) -> list[str]:

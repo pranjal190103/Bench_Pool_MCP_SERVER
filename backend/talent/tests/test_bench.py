@@ -39,7 +39,10 @@ class BenchPoolTests(TestCase):
         self.assertEqual(shift_regions("12:00:00", "21:00:00"), ["UK"])
         self.assertEqual(shift_regions("19:30:00", "04:30:00"), ["US Eastern", "US Pacific"])
         self.assertEqual(shift_regions("07:00:00", "16:00:00"), ["Australia"])
-        self.assertEqual(shift_regions("09:00:00", "18:00:00"), [])
+        # Daytime India shifts miss every client region but still have hours: say so, don't leave them blank.
+        self.assertEqual(shift_regions("09:00:00", "18:00:00"), ["India daytime"])
+        self.assertEqual(shift_regions("08:00:00", "17:00:00"), ["India daytime"])
+        self.assertEqual(shift_regions("12:00:00", "21:00:00"), ["UK"])  # a client region still wins
         self.assertEqual(shift_regions(None, "18:00:00"), [])
 
     def test_keeps_the_work_and_who_the_person_is_drops_the_manager(self):

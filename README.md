@@ -131,7 +131,7 @@ Set `BP_API_KEY`. The server then:
 
 - refreshes the copy when it is older than `BENCH_REFRESH_MINUTES` (default 30). One worker reloads it in the background, logging counts only;
 - **shows** people whose status is *Bench*. Full bench hours show as *Available now*, fewer as *Available now, part-time*. People assigned to clients are hidden unless `BENCH_INCLUDE_ASSIGNED=true`;
-- **copies** specialisms, skills, years of experience, shift hours (turned into UK / US / Australia overlap), a short summary of the job profile, plus the **name, work email, employee ID and photo**. Photos are accepted only from VE's photo store;
+- **copies** specialisms, skills, years of experience, shift hours (turned into UK / US / Australia overlap, or "India daytime" when the shift covers none of them), a short summary of the job profile, plus the **name, work email, employee ID and photo**. Photos are accepted only from VE's photo store;
 - **leaves out** manager, department, video and hours data. A summary is dropped if it names a person or contains contact details;
 - keeps the last good copy if the API fails or returns nobody.
 
